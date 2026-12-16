@@ -10,7 +10,8 @@ Cette architecture décrit la cible complète de l'application sans ajouter de c
 | Modèle JPA : huit entités | Présent dans `entity/` |
 | Énumérations de domaine | Présent dans `enums/` |
 | Configuration MySQL | Présent dans `application.properties` |
-| Dossiers `repository/`, `service/`, `dto/`, `controller/`, `exception/` | Créés avec des marqueurs `.gitkeep` ; les classes restent à construire |
+| Repositories JPA | Huit interfaces `JpaRepository` présentes dans `repository/`. |
+| Dossiers `service/`, `dto/`, `controller/`, `exception/` | Créés avec des marqueurs `.gitkeep` ; les classes restent à construire |
 | Gestion centralisée des erreurs API | Dossier créé ; gestionnaire et exceptions restent à construire |
 | Authentification et autorisations | Hors périmètre défini ; à décider avant une exposition publique |
 | Migrations de schéma pour la production | À prévoir ; la configuration actuelle utilise Hibernate en mode `update` |
@@ -57,7 +58,7 @@ Tous les packages Java restent sous `tn.fst.spring.livraisoncolis`, le package r
 | `tn.fst.spring.livraisoncolis.entity` | Présent | Les huit entités JPA et leurs associations. |
 | `tn.fst.spring.livraisoncolis.enums` | Présent | `StatutColis`, `TypeVehicule` et `StatutTournee`. |
 | `tn.fst.spring.livraisoncolis.dto` | Dossier créé ; contenu à construire | Contrats d'entrée et de sortie de l'API, sans exposer les entités JPA. |
-| `tn.fst.spring.livraisoncolis.repository` | Dossier créé ; contenu à construire | Interfaces d'accès aux entités avec Spring Data JPA. |
+| `tn.fst.spring.livraisoncolis.repository` | Présent | Huit interfaces `JpaRepository`, une par entité. |
 | `tn.fst.spring.livraisoncolis.service` | Dossier créé ; contenu à construire | Cas d'utilisation, orchestration et règles métier transactionnelles. |
 | `tn.fst.spring.livraisoncolis.controller` | Dossier créé ; contenu à construire | Routes REST, conversion des requêtes et réponses HTTP. |
 | `tn.fst.spring.livraisoncolis.exception` | Dossier créé ; contenu à construire | Exceptions métier et traduction centralisée des erreurs HTTP. |

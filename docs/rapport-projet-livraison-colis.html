@@ -551,7 +551,7 @@
         Dans l'espace de travail actuel :
         <ul>
           <li><span class="badge badge-done">Implémenté &amp; compilé</span> L'analyse de l'énoncé (<code>docs/analyse-enonce.md</code>), le diagramme de classes (<code>docs/diagramme-classes.md</code>), l'architecture cible (<code>docs/architecture-projet.md</code>), le <code>pom.xml</code> (Spring Boot <code>4.2.0</code>, Java <code>17</code>), la configuration MySQL (<code>application.properties</code>), les 8 entités JPA du package <code>entity/</code> et les 3 énumérations du package <code>enums/</code> sont présents dans le dépôt.</li>
-          <li><span class="badge badge-target">Structure créée, code à construire</span> Les dossiers <code>repository/</code>, <code>dto/</code>, <code>service/</code>, <code>controller/</code> et <code>exception/</code> existent avec des marqueurs <code>.gitkeep</code>. Leurs classes, la dépendance Swagger/OpenAPI et la suite de tests API (T1 à T20) restent à réaliser.</li>
+          <li><span class="badge badge-target">Architecture en progression</span> Le package <code>repository/</code> contient les huit interfaces Spring Data JPA. Les dossiers <code>dto/</code>, <code>service/</code>, <code>controller/</code> et <code>exception/</code> existent avec des marqueurs <code>.gitkeep</code> ; leurs classes, la dépendance Swagger/OpenAPI et la suite de tests API (T1 à T20) restent à réaliser.</li>
         </ul>
       </div>
     </section>
@@ -1081,7 +1081,7 @@ Entity (@Entity, jakarta.persistence) ──► Modèle objet + invariants locau
     │   │   ├── LivraisonColisApplication.java  [Présent]
     │   │   ├── entity/                         [Présent : 8 entités JPA]
     │   │   ├── enums/                          [Présent : 3 énumérations]
-    │   │   ├── repository/                     [Dossier créé ; interfaces à construire]
+    │   │   ├── repository/                     [Présent : 8 interfaces JpaRepository]
     │   │   ├── dto/                            [Dossier créé ; Request/Response à construire]
     │   │   ├── service/                        [Dossier créé ; logique métier à construire]
     │   │   ├── controller/                     [Dossier créé ; API REST à construire]
@@ -2013,7 +2013,8 @@ public class Colis {
         <li>✅ Packages <code>entity/</code> (8 entités) et <code>enums/</code> (3 énumérations) conformes à JPA et compilés avec succès (<code>./mvnw.cmd compile</code>).</li>
         <li>✅ Configuration MySQL &amp; JPA (<code>application.properties</code> avec <code>open-in-view=false</code>).</li>
         <li>⬜ Vérification MySQL à vide (<code>SHOW TABLES;</code> = 8 tables, <code>DESCRIBE colis;</code>).</li>
-        <li>⬜ Implémentation des couches <code>repository/</code>, <code>dto/</code>, <code>service/</code>, <code>controller/</code>, <code>exception/</code>.</li>
+        <li>✅ Package <code>repository/</code> : 8 interfaces JpaRepository créées.</li>
+        <li>⬜ Implémentation des couches <code>dto/</code>, <code>service/</code>, <code>controller/</code>, <code>exception/</code>.</li>
         <li>⬜ Exécution complète des tests T1 à T20 et export Swagger / collection Postman.</li>
       </ul>
     </section>
