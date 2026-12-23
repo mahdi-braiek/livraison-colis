@@ -1,7 +1,13 @@
 package tn.fst.spring.livraisoncolis.repository;
 
-import tn.fst.spring.livraisoncolis.entity.SuiviColis;
 import org.springframework.data.jpa.repository.JpaRepository;
+import tn.fst.spring.livraisoncolis.entity.SuiviColis;
+
+import java.util.List;
 
 public interface SuiviColisRepository extends JpaRepository<SuiviColis, Long> {
+
+    List<SuiviColis> findByColisIdOrderByDateEvenementAscIdAsc(Long colisId);
+
+    List<SuiviColis> findByColisReferenceColisOrderByDateEvenementAscIdAsc(String referenceColis);
 }
