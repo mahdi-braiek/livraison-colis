@@ -88,6 +88,10 @@ public class Colis {
     }
 
     public void setStatut(StatutColis nouveauStatut) {
+        changerStatut(nouveauStatut, null, null);
+    }
+
+    public void changerStatut(StatutColis nouveauStatut, String lieu, String commentaire) {
         Objects.requireNonNull(nouveauStatut, "Le statut du colis est obligatoire.");
 
         if (statut == null) {
@@ -101,7 +105,7 @@ public class Colis {
         }
 
         statut = nouveauStatut;
-        SuiviColis.de(this, nouveauStatut, LocalDateTime.now(), null, null);
+        SuiviColis.de(this, nouveauStatut, LocalDateTime.now(), lieu, commentaire);
     }
 
     public void ajouterSuivi(SuiviColis suivi) {
