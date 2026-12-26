@@ -1,5 +1,8 @@
 package tn.fst.spring.livraisoncolis.repository;
 
+import tn.fst.spring.livraisoncolis.dto.ChiffreAffaires;
+import tn.fst.spring.livraisoncolis.dto.PerformanceLivreur;
+import tn.fst.spring.livraisoncolis.dto.StatutCompte;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -108,6 +111,27 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
             """)
     List<Colis> colisAFacturer(@Param("expediteurId") Long expediteurId);
 
-    // Emplacement réservé pour les requêtes statistiques d'Elaa (PR ultérieure) :
-    // compterParStatut, chiffreAffairesParExpediteur, livraisonsParLivreur
+    @Query("""
+            SELECT new tn.fst.spring.livraisoncolis.dto.StatutCompte(c.statut, COUNT(c))
+            FROM Colis c GROUP BY c.statut
+            """)
+    List<StatutCompte> compterParStatut();
+
+    @Query("""
+            SELECT new tn.fst.spring.livraisoncolis.dto.ChiffreAffaires(e.id, e.raisonSociale, SUM(c.montant))
+            FROM Colis c JOIN c.expediteur e
+            WHERE c.statut = tn.fst.spring.livraisoncolis.enums.StatutColis.LIVRE
+            GROUP BY e.id, e.raisonSociale
+            ORDER BY SUM(c.montant) DESC
+            """)
+    List<ChiffreAffaires> chiffreAffairesParExpediteur();
+
+    @Query("""
+            SELECT new tn.fst.spring.livraisoncolis.dto.PerformanceLivreur(l.id, l.nomLiv, l.prenomLiv, COUNT(c))
+            FROM Colis c JOIN c.tournee t JOIN t.livreur l
+            WHERE c.statut = tn.fst.spring.livraisoncolis.enums.StatutColis.LIVRE
+            GROUP BY l.id, l.nomLiv, l.prenomLiv
+            ORDER BY COUNT(c) DESC
+            """)
+    List<PerformanceLivreur> livraisonsParLivreur();
 }
