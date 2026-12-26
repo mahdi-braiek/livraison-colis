@@ -25,7 +25,8 @@ public class Expediteur {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id_expediteur")
+    private Long idExpediteur;
 
     @Column(name = "raison_sociale", nullable = false)
     private String raisonSociale;
@@ -35,13 +36,11 @@ public class Expediteur {
 
     private String telephone;
 
-    @Column(nullable = false)
     private String adresse;
 
-    @Column(nullable = false)
     private String ville;
 
-    @Column(name = "date_inscription", nullable = false)
+    @Column(name = "date_inscription")
     private LocalDate dateInscription;
 
     @OneToMany(mappedBy = "expediteur", fetch = FetchType.LAZY)

@@ -30,7 +30,8 @@ public class Facture {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id_facture")
+    private Long idFacture;
 
     @Column(name = "numero_facture", nullable = false, unique = true)
     private String numeroFacture;
@@ -42,7 +43,7 @@ public class Facture {
     private BigDecimal montantTotal;
 
     @Column(name = "est_payee", nullable = false)
-    private boolean estPayee;
+    private Boolean estPayee;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "expediteur_id", nullable = false)
@@ -78,7 +79,7 @@ public class Facture {
         if (expediteur == autre) {
             return true;
         }
-        Long idExpediteur = expediteur.getId();
-        return idExpediteur != null && idExpediteur.equals(autre.getId());
+        Long idExpediteur = expediteur.getIdExpediteur();
+        return idExpediteur != null && idExpediteur.equals(autre.getIdExpediteur());
     }
 }

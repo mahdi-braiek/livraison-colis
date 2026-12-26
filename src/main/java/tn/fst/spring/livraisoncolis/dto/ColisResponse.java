@@ -37,14 +37,14 @@ public record ColisResponse(
                 colis.getDateLivraisonPrevue(),
                 colis.getStatut(),
                 colis.estEnRetard(),
-                colis.getExpediteur() != null ? colis.getExpediteur().getId() : null,
+                colis.getExpediteur() != null ? colis.getExpediteur().getIdExpediteur() : null,
                 colis.getExpediteur() != null ? colis.getExpediteur().getRaisonSociale() : null,
                 colis.getDestinataire() != null ? colis.getDestinataire().getId() : null,
                 colis.getDestinataire() != null
                         ? colis.getDestinataire().getPrenomDest() + " " + colis.getDestinataire().getNomDest()
                         : null,
                 colis.getTournee() != null ? colis.getTournee().getId() : null,
-                colis.getFacture() != null ? colis.getFacture().getId() : null
+                colis.getFacture() != null ? colis.getFacture().getIdFacture() : null
         );
     }
 }

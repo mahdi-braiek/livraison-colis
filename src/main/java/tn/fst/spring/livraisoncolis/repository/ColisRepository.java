@@ -12,6 +12,7 @@ import tn.fst.spring.livraisoncolis.entity.Colis;
 import tn.fst.spring.livraisoncolis.enums.StatutColis;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +25,9 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
 
     List<Colis> findByStatut(StatutColis statut);
 
-    List<Colis> findByExpediteurId(Long expediteurId);
+    boolean existsByExpediteurIdExpediteur(Long idExpediteur);
+
+    List<Colis> findByExpediteurIdExpediteur(Long idExpediteur);
 
     Page<Colis> findByExpediteurEmailIgnoreCase(String email, Pageable pageable);
 
@@ -55,7 +58,7 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
             LEFT JOIN t.livreur l
             WHERE (:reference IS NULL OR LOWER(c.referenceColis) LIKE LOWER(CONCAT('%', :reference, '%')))
               AND (:statut IS NULL OR c.statut = :statut)
-              AND (:expediteurId IS NULL OR c.expediteur.id = :expediteurId)
+              AND (:expediteurId IS NULL OR c.expediteur.idExpediteur = :expediteurId)
               AND (:destinataireId IS NULL OR c.destinataire.id = :destinataireId)
               AND (:fragile IS NULL OR c.fragile = :fragile)
               AND (:dateDebut IS NULL OR c.dateLivraisonPrevue >= :dateDebut)
@@ -105,11 +108,26 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
 
     @Query("""
             SELECT c FROM Colis c
-            WHERE c.expediteur.id = :expediteurId
+            WHERE c.expediteur.idExpediteur = :expediteurId
               AND c.statut = tn.fst.spring.livraisoncolis.enums.StatutColis.LIVRE
               AND c.facture IS NULL
             """)
     List<Colis> colisAFacturer(@Param("expediteurId") Long expediteurId);
+
+    @Query("""
+            SELECT c FROM Colis c
+            WHERE c.expediteur.idExpediteur = :idExpediteur
+              AND c.statut = :statut
+              AND c.dateCreation >= :debut
+              AND c.dateCreation < :fin
+              AND c.facture IS NULL
+            """)
+    List<Colis> colisAFacturerParPeriode(
+            @Param("idExpediteur") Long idExpediteur,
+            @Param("statut") StatutColis statut,
+            @Param("debut") LocalDateTime debut,
+            @Param("fin") LocalDateTime fin
+    );
 
     @Query("""
             SELECT new tn.fst.spring.livraisoncolis.dto.StatutCompte(c.statut, COUNT(c))
@@ -118,10 +136,10 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
     List<StatutCompte> compterParStatut();
 
     @Query("""
-            SELECT new tn.fst.spring.livraisoncolis.dto.ChiffreAffaires(e.id, e.raisonSociale, SUM(c.montant))
+            SELECT new tn.fst.spring.livraisoncolis.dto.ChiffreAffaires(e.idExpediteur, e.raisonSociale, SUM(c.montant))
             FROM Colis c JOIN c.expediteur e
             WHERE c.statut = tn.fst.spring.livraisoncolis.enums.StatutColis.LIVRE
-            GROUP BY e.id, e.raisonSociale
+            GROUP BY e.idExpediteur, e.raisonSociale
             ORDER BY SUM(c.montant) DESC
             """)
     List<ChiffreAffaires> chiffreAffairesParExpediteur();
