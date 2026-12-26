@@ -88,7 +88,7 @@ class ColisServiceTest {
 
     private Expediteur creerExpediteur(Long id, String email) {
         Expediteur exp = new Expediteur();
-        exp.setId(id);
+        exp.setIdExpediteur(id);
         exp.setRaisonSociale("Boutique Test");
         exp.setEmail(email);
         return exp;
