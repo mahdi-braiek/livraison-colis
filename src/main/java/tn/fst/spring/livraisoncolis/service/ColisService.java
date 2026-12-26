@@ -233,7 +233,7 @@ public class ColisService {
     public List<SuiviColisResponse> historiqueParColisId(Long colisId) {
         Colis colis = trouverEntiteColis(colisId);
         verifierAccesLecture(colis);
-        return suiviColisRepository.findByColisIdOrderByDateEvenementAscIdAsc(colisId).stream()
+        return suiviColisRepository.findByColisIdColisOrderByDateEvenementAscIdSuiviAsc(colisId).stream()
                 .map(SuiviColisResponse::depuis)
                 .toList();
     }
@@ -244,7 +244,7 @@ public class ColisService {
         if (!colisRepository.existsByReferenceColis(reference)) {
             throw new RessourceIntrouvableException("Colis introuvable avec la référence : " + reference);
         }
-        return suiviColisRepository.findByColisReferenceColisOrderByDateEvenementAscIdAsc(reference).stream()
+        return suiviColisRepository.findByColisReferenceColisOrderByDateEvenementAscIdSuiviAsc(reference).stream()
                 .map(SuiviColisResponse::depuis)
                 .toList();
     }

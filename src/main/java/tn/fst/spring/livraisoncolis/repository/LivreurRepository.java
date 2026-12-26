@@ -18,7 +18,7 @@ public interface LivreurRepository extends JpaRepository<Livreur, Long> {
             SELECT l FROM Livreur l
             WHERE l.disponible = true
               AND NOT EXISTS (
-                  SELECT t.id FROM Tournee t
+                  SELECT t.idTournee FROM Tournee t
                   WHERE t.livreur = l
                     AND t.dateTournee = :date
                     AND t.statutTournee <> tn.fst.spring.livraisoncolis.enums.StatutTournee.ANNULEE)

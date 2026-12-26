@@ -25,17 +25,25 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
 
     List<Colis> findByStatut(StatutColis statut);
 
+    List<Colis> findByStatutIn(Collection<StatutColis> statuts);
+
     boolean existsByExpediteurIdExpediteur(Long idExpediteur);
 
     List<Colis> findByExpediteurIdExpediteur(Long idExpediteur);
+
+    List<Colis> findByDestinataireVille(String ville);
+
+    List<Colis> findByPoidsBetween(double poidsMin, double poidsMax);
+
+    List<Colis> findByFragileTrue();
 
     Page<Colis> findByExpediteurEmailIgnoreCase(String email, Pageable pageable);
 
     Page<Colis> findByTourneeLivreurCinIgnoreCase(String cin, Pageable pageable);
 
-    List<Colis> findByDestinataireId(Long destinataireId);
+    List<Colis> findByDestinataireIdDestinataire(Long idDestinataire);
 
-    List<Colis> findByTourneeId(Long tourneeId);
+    List<Colis> findByTourneeIdTournee(Long tourneeId);
 
     List<Colis> findByTourneeIsNull();
 
@@ -44,13 +52,26 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
             Collection<StatutColis> statutsFinaux
     );
 
-    List<Colis> findByDateLivraisonPrevueBeforeAndStatutNotInAndExpediteurEmailIgnoreCase(
+    List<Colis> findByDateLivraisonPrevueBeforeAndStatutIn(
             LocalDate date,
-            Collection<StatutColis> statutsFinaux,
-            String email
+            Collection<StatutColis> statuts
     );
 
-    long countByTourneeId(Long tourneeId);
+    @Query("""
+            SELECT c FROM Colis c
+            WHERE c.dateLivraisonPrevue < :date
+              AND c.statut NOT IN :statutsFinaux
+              AND LOWER(c.expediteur.email) = LOWER(:email)
+            """)
+    List<Colis> findByDateLivraisonPrevueBeforeAndStatutNotInAndExpediteurEmailIgnoreCase(
+            @Param("date") LocalDate date,
+            @Param("statutsFinaux") Collection<StatutColis> statutsFinaux,
+            @Param("email") String email
+    );
+
+    long countByTourneeIdTournee(Long tourneeId);
+
+    long countByStatut(StatutColis statut);
 
     @Query("""
             SELECT c FROM Colis c
@@ -59,7 +80,7 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
             WHERE (:reference IS NULL OR LOWER(c.referenceColis) LIKE LOWER(CONCAT('%', :reference, '%')))
               AND (:statut IS NULL OR c.statut = :statut)
               AND (:expediteurId IS NULL OR c.expediteur.idExpediteur = :expediteurId)
-              AND (:destinataireId IS NULL OR c.destinataire.id = :destinataireId)
+              AND (:destinataireId IS NULL OR c.destinataire.idDestinataire = :destinataireId)
               AND (:fragile IS NULL OR c.fragile = :fragile)
               AND (:dateDebut IS NULL OR c.dateLivraisonPrevue >= :dateDebut)
               AND (:dateFin IS NULL OR c.dateLivraisonPrevue <= :dateFin)
@@ -103,7 +124,7 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
         );
     }
 
-    @Query("SELECT COALESCE(SUM(c.poids), 0.0) FROM Colis c WHERE c.tournee.id = :tourneeId")
+    @Query("SELECT COALESCE(SUM(c.poids), 0.0) FROM Colis c WHERE c.tournee.idTournee = :tourneeId")
     double sommePoidsParTournee(@Param("tourneeId") Long tourneeId);
 
     @Query("""
@@ -145,10 +166,10 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
     List<ChiffreAffaires> chiffreAffairesParExpediteur();
 
     @Query("""
-            SELECT new tn.fst.spring.livraisoncolis.dto.PerformanceLivreur(l.id, l.nomLiv, l.prenomLiv, COUNT(c))
+            SELECT new tn.fst.spring.livraisoncolis.dto.PerformanceLivreur(l.idLivreur, l.nomLiv, l.prenomLiv, COUNT(c))
             FROM Colis c JOIN c.tournee t JOIN t.livreur l
             WHERE c.statut = tn.fst.spring.livraisoncolis.enums.StatutColis.LIVRE
-            GROUP BY l.id, l.nomLiv, l.prenomLiv
+            GROUP BY l.idLivreur, l.nomLiv, l.prenomLiv
             ORDER BY COUNT(c) DESC
             """)
     List<PerformanceLivreur> livraisonsParLivreur();

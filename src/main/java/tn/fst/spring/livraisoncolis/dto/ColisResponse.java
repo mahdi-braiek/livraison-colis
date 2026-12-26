@@ -27,7 +27,7 @@ public record ColisResponse(
 ) {
     public static ColisResponse depuis(Colis colis) {
         return new ColisResponse(
-                colis.getId(),
+                colis.getIdColis(),
                 colis.getReferenceColis(),
                 colis.getDescription(),
                 colis.getPoids(),
@@ -39,11 +39,11 @@ public record ColisResponse(
                 colis.estEnRetard(),
                 colis.getExpediteur() != null ? colis.getExpediteur().getIdExpediteur() : null,
                 colis.getExpediteur() != null ? colis.getExpediteur().getRaisonSociale() : null,
-                colis.getDestinataire() != null ? colis.getDestinataire().getId() : null,
+                colis.getDestinataire() != null ? colis.getDestinataire().getIdDestinataire() : null,
                 colis.getDestinataire() != null
                         ? colis.getDestinataire().getPrenomDest() + " " + colis.getDestinataire().getNomDest()
                         : null,
-                colis.getTournee() != null ? colis.getTournee().getId() : null,
+                colis.getTournee() != null ? colis.getTournee().getIdTournee() : null,
                 colis.getFacture() != null ? colis.getFacture().getIdFacture() : null
         );
     }

@@ -16,12 +16,12 @@ public record SuiviColisResponse(
 ) {
     public static SuiviColisResponse depuis(SuiviColis suivi) {
         return new SuiviColisResponse(
-                suivi.getId(),
+                suivi.getIdSuivi(),
                 suivi.getStatut(),
                 suivi.getDateEvenement(),
                 suivi.getLieu(),
                 suivi.getCommentaire(),
-                suivi.getColis() != null ? suivi.getColis().getId() : null,
+                suivi.getColis() != null ? suivi.getColis().getIdColis() : null,
                 suivi.getColis() != null ? suivi.getColis().getReferenceColis() : null
         );
     }

@@ -16,6 +16,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -27,7 +28,8 @@ public class Vehicule {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id")
+    private Long idVehicule;
 
     @Column(nullable = false, unique = true)
     private String immatriculation;
@@ -48,4 +50,17 @@ public class Vehicule {
 
     @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY)
     private Set<Tournee> tournees = new HashSet<>();
+
+    public void ajouterTournee(Tournee tournee) {
+        Objects.requireNonNull(tournee, "La tournée ne peut pas être null.");
+        if (tournee.getVehicule() == this) {
+            tournees.add(tournee);
+            return;
+        }
+        if (tournee.getVehicule() != null) {
+            tournee.getVehicule().getTournees().remove(tournee);
+        }
+        tournees.add(tournee);
+        tournee.setVehicule(this);
+    }
 }

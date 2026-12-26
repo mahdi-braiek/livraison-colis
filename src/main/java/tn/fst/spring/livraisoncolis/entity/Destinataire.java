@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -24,7 +25,8 @@ public class Destinataire {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id")
+    private Long idDestinataire;
 
     @Column(name = "nom_dest", nullable = false)
     private String nomDest;
@@ -45,4 +47,17 @@ public class Destinataire {
 
     @OneToMany(mappedBy = "destinataire", fetch = FetchType.LAZY)
     private Set<Colis> colis = new HashSet<>();
+
+    public void ajouterColis(Colis colis) {
+        Objects.requireNonNull(colis, "Le colis ne peut pas être null.");
+        if (colis.getDestinataire() == this) {
+            this.colis.add(colis);
+            return;
+        }
+        if (colis.getDestinataire() != null) {
+            colis.getDestinataire().getColis().remove(colis);
+        }
+        this.colis.add(colis);
+        colis.setDestinataire(this);
+    }
 }

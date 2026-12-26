@@ -1,7 +1,6 @@
 package tn.fst.spring.livraisoncolis.repository;
 
 import tn.fst.spring.livraisoncolis.entity.Expediteur;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -15,6 +14,9 @@ public interface ExpediteurRepository extends JpaRepository<Expediteur, Long> {
 
     List<Expediteur> findByVille(String ville);
 
-    @Query("SELECT e FROM Expediteur e WHERE e.colis IS EMPTY")
-    List<Expediteur> expediteursSansColis();
+    List<Expediteur> findByColisIsEmpty();
+
+    default List<Expediteur> expediteursSansColis() {
+        return findByColisIsEmpty();
+    }
 }

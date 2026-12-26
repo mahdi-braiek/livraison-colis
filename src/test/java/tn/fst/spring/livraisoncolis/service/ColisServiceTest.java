@@ -96,7 +96,7 @@ class ColisServiceTest {
 
     private Destinataire creerDestinataire(Long id) {
         Destinataire dest = new Destinataire();
-        dest.setId(id);
+        dest.setIdDestinataire(id);
         dest.setPrenomDest("Amine");
         dest.setNomDest("Ben Ali");
         return dest;
@@ -112,7 +112,7 @@ class ColisServiceTest {
 
     private Colis creerColisEnregistre(Long id) {
         Colis colis = new Colis();
-        colis.setId(id);
+        colis.setIdColis(id);
         colis.setReferenceColis("COL-20261223-ABCD1234");
         colis.setPoids(2.0);
         colis.setFragile(true);
@@ -141,7 +141,7 @@ class ColisServiceTest {
         when(tarifService.calculerMontant(2.0, true)).thenReturn(new BigDecimal("11.00"));
         when(colisRepository.save(any(Colis.class))).thenAnswer(invocation -> {
             Colis c = invocation.getArgument(0);
-            c.setId(10L);
+            c.setIdColis(10L);
             assertEquals(1, c.getSuivis().size());
             return c;
         });
@@ -247,7 +247,7 @@ class ColisServiceTest {
         assertThrows(RessourceIntrouvableException.class, () -> colisService.historiqueParReference("INCONNU"));
 
         when(colisRepository.existsByReferenceColis("COL-1")).thenReturn(true);
-        when(suiviColisRepository.findByColisReferenceColisOrderByDateEvenementAscIdAsc("COL-1"))
+        when(suiviColisRepository.findByColisReferenceColisOrderByDateEvenementAscIdSuiviAsc("COL-1"))
                 .thenReturn(List.of());
         assertTrue(colisService.historiqueParReference("COL-1").isEmpty());
     }

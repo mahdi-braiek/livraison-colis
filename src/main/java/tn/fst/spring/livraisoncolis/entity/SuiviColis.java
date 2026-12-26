@@ -28,7 +28,8 @@ public class SuiviColis {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id")
+    private Long idSuivi;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

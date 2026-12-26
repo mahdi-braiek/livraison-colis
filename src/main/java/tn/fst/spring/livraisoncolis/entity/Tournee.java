@@ -31,7 +31,8 @@ public class Tournee {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id")
+    private Long idTournee;
 
     @Column(name = "date_tournee", nullable = false)
     private LocalDate dateTournee;

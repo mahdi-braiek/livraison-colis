@@ -69,7 +69,7 @@ public class LivreurService {
 
     private void verifierCinUnique(String cin, Long idCourant) {
         livreurRepository.findByCin(cin)
-                .filter(autre -> !autre.getId().equals(idCourant))
+                .filter(autre -> !autre.getIdLivreur().equals(idCourant))
                 .ifPresent(autre -> {
                     throw new RegleMetierException("Un livreur avec ce CIN existe déjà.");
                 });

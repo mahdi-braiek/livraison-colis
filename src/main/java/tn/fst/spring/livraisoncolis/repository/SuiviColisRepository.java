@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface SuiviColisRepository extends JpaRepository<SuiviColis, Long> {
 
-    List<SuiviColis> findByColisIdOrderByDateEvenementAscIdAsc(Long colisId);
+    List<SuiviColis> findByColisIdColisOrderByDateEvenementAscIdSuiviAsc(Long colisId);
 
-    List<SuiviColis> findByColisReferenceColisOrderByDateEvenementAscIdAsc(String referenceColis);
+    List<SuiviColis> findByColisReferenceColisOrderByDateEvenementAscIdSuiviAsc(String referenceColis);
 }

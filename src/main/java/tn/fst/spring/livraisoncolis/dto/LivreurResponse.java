@@ -6,7 +6,7 @@ public record LivreurResponse(Long id, String nomLiv, String prenomLiv, String c
                               String telephone, String numeroPermis, boolean disponible) {
 
     public static LivreurResponse depuis(Livreur l) {
-        return new LivreurResponse(l.getId(), l.getNomLiv(), l.getPrenomLiv(), l.getCin(),
+        return new LivreurResponse(l.getIdLivreur(), l.getNomLiv(), l.getPrenomLiv(), l.getCin(),
                 l.getTelephone(), l.getNumeroPermis(), l.isDisponible());
     }
 }

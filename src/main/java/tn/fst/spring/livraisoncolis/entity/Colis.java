@@ -34,9 +34,10 @@ public class Colis {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "id")
+    private Long idColis;
 
-    @Column(name = "reference_colis", nullable = false, unique = true)
+    @Column(name = "reference_colis", nullable = false, unique = true, length = 30)
     private String referenceColis;
 
     private String description;
