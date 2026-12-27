@@ -1,6 +1,7 @@
 package tn.fst.spring.livraisoncolis.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -12,17 +13,20 @@ import tn.fst.spring.livraisoncolis.enums.StatutColis;
 import tn.fst.spring.livraisoncolis.repository.ColisRepository;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class StatistiqueService {
+public class StatistiqueServiceImpl implements IStatistiqueService {
 
     private final ColisRepository colisRepository;
 
+    @Override
     public List<StatutCompte> colisParStatut() {
         return colisRepository.compterParStatut();
     }
 
     /** Colis livrés / tous les colis. */
+    @Override
     public TauxLivraison tauxLivraison() {
         List<StatutCompte> comptes = colisRepository.compterParStatut();
         long total = comptes.stream().mapToLong(StatutCompte::nombre).sum();
@@ -34,10 +38,12 @@ public class StatistiqueService {
         return new TauxLivraison(total, livres, taux);
     }
 
+    @Override
     public List<ChiffreAffaires> chiffreAffaires() {
         return colisRepository.chiffreAffairesParExpediteur();
     }
 
+    @Override
     public List<PerformanceLivreur> performanceLivreurs() {
         return colisRepository.livraisonsParLivreur();
     }

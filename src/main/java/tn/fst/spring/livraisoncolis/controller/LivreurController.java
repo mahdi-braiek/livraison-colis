@@ -11,7 +11,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import tn.fst.spring.livraisoncolis.dto.LivreurRequest;
 import tn.fst.spring.livraisoncolis.dto.LivreurResponse;
-import tn.fst.spring.livraisoncolis.service.LivreurService;
+import tn.fst.spring.livraisoncolis.service.ILivreurService;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 
@@ -22,7 +22,7 @@ import java.time.LocalDate;
 @Tag(name = "Livreurs")
 public class LivreurController {
 
-    private final LivreurService livreurService;
+    private final ILivreurService livreurService;
 
     @PostMapping
     public ResponseEntity<LivreurResponse> creer(@Valid @RequestBody LivreurRequest request) {

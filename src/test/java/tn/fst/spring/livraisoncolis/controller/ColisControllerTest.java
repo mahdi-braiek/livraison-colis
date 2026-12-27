@@ -15,7 +15,7 @@ import tn.fst.spring.livraisoncolis.enums.StatutColis;
 import tn.fst.spring.livraisoncolis.exception.GestionnaireErreurs;
 import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 import tn.fst.spring.livraisoncolis.exception.RessourceIntrouvableException;
-import tn.fst.spring.livraisoncolis.service.ColisService;
+import tn.fst.spring.livraisoncolis.service.IColisService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ColisControllerTest {
 
     @Mock
-    private ColisService colisService;
+    private IColisService colisService;
 
     private MockMvc mockMvc;
 

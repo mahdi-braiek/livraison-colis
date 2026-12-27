@@ -11,7 +11,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import tn.fst.spring.livraisoncolis.dto.DestinataireRequest;
 import tn.fst.spring.livraisoncolis.dto.DestinataireResponse;
-import tn.fst.spring.livraisoncolis.service.DestinataireService;
+import tn.fst.spring.livraisoncolis.service.IDestinataireService;
 
 @RestController
 @RequestMapping("/api/destinataires")
@@ -20,7 +20,7 @@ import tn.fst.spring.livraisoncolis.service.DestinataireService;
 @Tag(name = "Destinataires")
 public class DestinataireController {
 
-    private final DestinataireService destinataireService;
+    private final IDestinataireService destinataireService;
 
     @PostMapping
     public ResponseEntity<DestinataireResponse> creer(@Valid @RequestBody DestinataireRequest request) {

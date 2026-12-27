@@ -1,6 +1,7 @@
 package tn.fst.spring.livraisoncolis.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -13,28 +14,33 @@ import tn.fst.spring.livraisoncolis.repository.LivreurRepository;
 import java.time.LocalDate;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional
-public class LivreurService {
+public class LivreurServiceImpl implements ILivreurService {
 
     private final LivreurRepository livreurRepository;
 
+    @Override
     public LivreurResponse creer(LivreurRequest request) {
         verifierCinUnique(request.cin(), null);
         return enregistrer(new Livreur(), request);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public List<LivreurResponse> listerTous() {
         return livreurRepository.findAll().stream().map(LivreurResponse::depuis).toList();
     }
 
+    @Override
     @Transactional(readOnly = true)
     public LivreurResponse trouverParId(Long id) {
         return LivreurResponse.depuis(trouver(id));
     }
 
     /** Sans date : livreurs marqués disponibles. Avec date : et sans tournée ce jour-là. */
+    @Override
     @Transactional(readOnly = true)
     public List<LivreurResponse> disponibles(LocalDate date) {
         List<Livreur> livreurs = date == null
@@ -43,12 +49,14 @@ public class LivreurService {
         return livreurs.stream().map(LivreurResponse::depuis).toList();
     }
 
+    @Override
     public LivreurResponse modifier(Long id, LivreurRequest request) {
         Livreur livreur = trouver(id);
         verifierCinUnique(request.cin(), id);
         return enregistrer(livreur, request);
     }
 
+    @Override
     public void supprimer(Long id) {
         Livreur livreur = trouver(id);
         if (!livreur.getTournees().isEmpty()) {

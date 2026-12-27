@@ -58,10 +58,10 @@ class ColisServiceTest {
     @Mock
     private DestinataireRepository destinataireRepository;
     @Mock
-    private TarifService tarifService;
+    private ITarifService tarifService;
 
     @InjectMocks
-    private ColisService colisService;
+    private ColisServiceImpl colisService;
 
     @BeforeEach
     void setUp() {

@@ -1,6 +1,7 @@
 package tn.fst.spring.livraisoncolis.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -12,17 +13,20 @@ import tn.fst.spring.livraisoncolis.entity.Destinataire;
 import tn.fst.spring.livraisoncolis.repository.DestinataireRepository;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional
-public class DestinataireService {
+public class DestinataireServiceImpl implements IDestinataireService {
 
     private final DestinataireRepository destinataireRepository;
 
+    @Override
     public DestinataireResponse creer(DestinataireRequest request) {
         return enregistrer(new Destinataire(), request);
     }
 
     /** Filtre par nom, sinon par ville, sinon tout. */
+    @Override
     @Transactional(readOnly = true)
     public List<DestinataireResponse> lister(String nom, String ville) {
         List<Destinataire> resultats;
@@ -36,15 +40,18 @@ public class DestinataireService {
         return resultats.stream().map(DestinataireResponse::depuis).toList();
     }
 
+    @Override
     @Transactional(readOnly = true)
     public DestinataireResponse trouverParId(Long id) {
         return DestinataireResponse.depuis(trouver(id));
     }
 
+    @Override
     public DestinataireResponse modifier(Long id, DestinataireRequest request) {
         return enregistrer(trouver(id), request);
     }
 
+    @Override
     public void supprimer(Long id) {
         Destinataire destinataire = trouver(id);
         if (!destinataire.getColis().isEmpty()) {

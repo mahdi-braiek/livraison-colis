@@ -11,11 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class TarifServiceTest {
 
-    private TarifService tarifService;
+    private TarifServiceImpl tarifService;
 
     @BeforeEach
     void setUp() {
-        tarifService = new TarifService(
+        tarifService = new TarifServiceImpl(
                 new BigDecimal("5.00"),
                 new BigDecimal("1.50"),
                 new BigDecimal("3.00")

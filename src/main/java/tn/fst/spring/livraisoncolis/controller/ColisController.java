@@ -29,7 +29,7 @@ import tn.fst.spring.livraisoncolis.dto.ColisResponse;
 import tn.fst.spring.livraisoncolis.dto.StatutRequest;
 import tn.fst.spring.livraisoncolis.dto.SuiviColisResponse;
 import tn.fst.spring.livraisoncolis.enums.StatutColis;
-import tn.fst.spring.livraisoncolis.service.ColisService;
+import tn.fst.spring.livraisoncolis.service.IColisService;
 
 import java.net.URI;
 import java.time.LocalDate;
@@ -41,7 +41,7 @@ import java.util.List;
 @Tag(name = "Colis", description = "Gestion des colis et de leur suivi")
 public class ColisController {
 
-    private final ColisService colisService;
+    private final IColisService colisService;
 
     @PostMapping
     @Operation(summary = "Créer un nouveau colis")

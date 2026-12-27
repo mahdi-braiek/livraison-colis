@@ -1,6 +1,7 @@
 package tn.fst.spring.livraisoncolis.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -30,9 +31,10 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional
-public class ColisService {
+public class ColisServiceImpl implements IColisService {
 
     private static final List<StatutColis> STATUTS_FINAUX = List.of(StatutColis.LIVRE, StatutColis.RETOURNE);
     private static final DateTimeFormatter FORMAT_DATE_REFERENCE = DateTimeFormatter.ofPattern("yyyyMMdd");
@@ -45,8 +47,9 @@ public class ColisService {
     private final SuiviColisRepository suiviColisRepository;
     private final ExpediteurRepository expediteurRepository;
     private final DestinataireRepository destinataireRepository;
-    private final TarifService tarifService;
+    private final ITarifService tarifService;
 
+    @Override
     public ColisResponse creer(ColisRequest request) {
         Expediteur expediteur = trouverExpediteur(request.expediteurId());
         verifierAccesCreation(expediteur);
@@ -68,6 +71,7 @@ public class ColisService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public ColisResponse trouverParId(Long id) {
         Colis colis = trouverEntiteColis(id);
         verifierAccesLecture(colis);
@@ -75,6 +79,7 @@ public class ColisService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public Page<ColisResponse> listerTous(Pageable pageable) {
         Authentication auth = exigerAuthentification();
         Page<Colis> page;
@@ -90,6 +95,7 @@ public class ColisService {
         return page.map(ColisResponse::depuis);
     }
 
+    @Override
     public ColisResponse modifier(Long id, ColisRequest request) {
         Colis colis = trouverEntiteColis(id);
         verifierAccesModificationOuSuppression(colis);
@@ -118,6 +124,7 @@ public class ColisService {
         return ColisResponse.depuis(colisRepository.save(colis));
     }
 
+    @Override
     public ColisResponse changerStatut(Long id, StatutRequest request) {
         Colis colis = trouverEntiteColis(id);
         verifierAccesChangementStatut(colis);
@@ -138,6 +145,7 @@ public class ColisService {
         return ColisResponse.depuis(colisRepository.save(colis));
     }
 
+    @Override
     public void supprimer(Long id) {
         Colis colis = trouverEntiteColis(id);
         verifierAccesModificationOuSuppression(colis);
@@ -159,6 +167,7 @@ public class ColisService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public Page<ColisResponse> rechercher(
             String reference,
             StatutColis statut,
@@ -199,6 +208,7 @@ public class ColisService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public List<ColisResponse> listerNonAffectes() {
         Authentication auth = exigerAuthentification();
         if (!aRole(auth, ROLE_ADMIN)) {
@@ -210,6 +220,7 @@ public class ColisService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public List<ColisResponse> listerEnRetard() {
         Authentication auth = exigerAuthentification();
         List<Colis> colis;
@@ -230,6 +241,7 @@ public class ColisService {
     }
 
     @Transactional(readOnly = true)
+    @Override
     public List<SuiviColisResponse> historiqueParColisId(Long colisId) {
         Colis colis = trouverEntiteColis(colisId);
         verifierAccesLecture(colis);
@@ -240,6 +252,7 @@ public class ColisService {
 
     // Accès public : aucune authentification requise
     @Transactional(readOnly = true)
+    @Override
     public List<SuiviColisResponse> historiqueParReference(String reference) {
         if (!colisRepository.existsByReferenceColis(reference)) {
             throw new RessourceIntrouvableException("Colis introuvable avec la référence : " + reference);

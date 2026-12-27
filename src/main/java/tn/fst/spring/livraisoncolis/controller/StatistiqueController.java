@@ -10,7 +10,7 @@ import tn.fst.spring.livraisoncolis.dto.ChiffreAffaires;
 import tn.fst.spring.livraisoncolis.dto.PerformanceLivreur;
 import tn.fst.spring.livraisoncolis.dto.StatutCompte;
 import tn.fst.spring.livraisoncolis.dto.TauxLivraison;
-import tn.fst.spring.livraisoncolis.service.StatistiqueService;
+import tn.fst.spring.livraisoncolis.service.IStatistiqueService;
 
 @RestController
 @RequestMapping("/api/statistiques")
@@ -19,7 +19,7 @@ import tn.fst.spring.livraisoncolis.service.StatistiqueService;
 @Tag(name = "Statistiques")
 public class StatistiqueController {
 
-    private final StatistiqueService statistiqueService;
+    private final IStatistiqueService statistiqueService;
 
     @GetMapping("/colis-par-statut")
     public List<StatutCompte> colisParStatut() {
