@@ -2,6 +2,7 @@ package tn.fst.spring.livraisoncolis.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tn.fst.spring.livraisoncolis.configuration.TarifProperties;
 import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 
 import java.math.BigDecimal;
@@ -15,11 +16,7 @@ class TarifServiceTest {
 
     @BeforeEach
     void setUp() {
-        tarifService = new TarifServiceImpl(
-                new BigDecimal("5.00"),
-                new BigDecimal("1.50"),
-                new BigDecimal("3.00")
-        );
+        tarifService = new TarifServiceImpl(new TarifProperties());
     }
 
     @Test

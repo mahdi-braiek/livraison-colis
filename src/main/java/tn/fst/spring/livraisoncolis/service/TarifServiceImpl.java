@@ -1,8 +1,9 @@
 package tn.fst.spring.livraisoncolis.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
+import tn.fst.spring.livraisoncolis.configuration.TarifProperties;
 import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 
 import java.math.BigDecimal;
@@ -10,22 +11,10 @@ import java.math.RoundingMode;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class TarifServiceImpl implements ITarifService {
 
-    // Tarifs provisoires à valider avec l'encadrant : 5,00 / 1,50 / 3,00
-    private final BigDecimal tarifBase;
-    private final BigDecimal tarifParKg;
-    private final BigDecimal supplementFragile;
-
-    public TarifServiceImpl(
-            @Value("${livraison.tarif.base:5.00}") BigDecimal tarifBase,
-            @Value("${livraison.tarif.par-kg:1.50}") BigDecimal tarifParKg,
-            @Value("${livraison.tarif.supplement-fragile:3.00}") BigDecimal supplementFragile
-    ) {
-        this.tarifBase = tarifBase;
-        this.tarifParKg = tarifParKg;
-        this.supplementFragile = supplementFragile;
-    }
+    private final TarifProperties tarifProperties;
 
     @Override
     public BigDecimal calculerMontant(double poids, boolean fragile) {
@@ -33,9 +22,10 @@ public class TarifServiceImpl implements ITarifService {
             throw new RegleMetierException("Le poids du colis doit être strictement positif.");
         }
 
-        BigDecimal total = tarifBase.add(tarifParKg.multiply(BigDecimal.valueOf(poids)));
+        BigDecimal total = tarifProperties.getBase()
+                .add(tarifProperties.getParKg().multiply(BigDecimal.valueOf(poids)));
         if (fragile) {
-            total = total.add(supplementFragile);
+            total = total.add(tarifProperties.getSupplementFragile());
         }
         return total.setScale(2, RoundingMode.HALF_UP);
     }
