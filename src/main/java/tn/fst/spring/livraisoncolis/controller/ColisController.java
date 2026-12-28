@@ -1,8 +1,6 @@
 package tn.fst.spring.livraisoncolis.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -44,81 +42,50 @@ public class ColisController {
     private final IColisService colisService;
 
     @PostMapping
-    @Operation(summary = "Créer un nouveau colis")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Colis créé"),
-            @ApiResponse(responseCode = "400", description = "Données invalides"),
-            @ApiResponse(responseCode = "404", description = "Expéditeur ou destinataire introuvable")
-    })
+    @Operation(summary = "Créer un colis")
     @ResponseStatus(HttpStatus.CREATED)
     public ColisResponse creer(@Valid @RequestBody ColisRequest request) {
         return colisService.creer(request);
     }
 
     @GetMapping
-    @Operation(summary = "Lister tous les colis (paginé)")
+    @Operation(summary = "Lister les colis (paginé)")
     public ResponseEntity<Page<ColisResponse>> listerTous(
-            @ParameterObject
-            @PageableDefault(size = 20, sort = "dateCreation", direction = Sort.Direction.DESC)
+            @ParameterObject @PageableDefault(size = 20, sort = "dateCreation", direction = Sort.Direction.DESC)
             Pageable pageable
     ) {
         return ResponseEntity.ok(colisService.listerTous(pageable));
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Consulter un colis par identifiant")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Colis trouvé"),
-            @ApiResponse(responseCode = "404", description = "Colis introuvable")
-    })
+    @Operation(summary = "Consulter un colis")
     public ResponseEntity<ColisResponse> trouverParId(@PathVariable Long id) {
         return ResponseEntity.ok(colisService.trouverParId(id));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Modifier un colis")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Colis modifié"),
-            @ApiResponse(responseCode = "400", description = "Données invalides"),
-            @ApiResponse(responseCode = "404", description = "Colis, expéditeur ou destinataire introuvable"),
-            @ApiResponse(responseCode = "409", description = "Modification interdite par une règle métier")
-    })
-    public ResponseEntity<ColisResponse> modifier(
-            @PathVariable Long id,
-            @Valid @RequestBody ColisRequest request
-    ) {
+    public ResponseEntity<ColisResponse> modifier(@PathVariable Long id, @Valid @RequestBody ColisRequest request) {
         return ResponseEntity.ok(colisService.modifier(id, request));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Supprimer un colis")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Colis supprimé"),
-            @ApiResponse(responseCode = "404", description = "Colis introuvable"),
-            @ApiResponse(responseCode = "409", description = "Suppression interdite par une règle métier")
-    })
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void supprimer(@PathVariable Long id) {
         colisService.supprimer(id);
     }
 
     @PatchMapping("/{id}/statut")
-    @Operation(summary = "Changer le statut d'un colis et enregistrer une ligne de suivi")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Statut mis à jour"),
-            @ApiResponse(responseCode = "400", description = "Données invalides"),
-            @ApiResponse(responseCode = "404", description = "Colis introuvable"),
-            @ApiResponse(responseCode = "409", description = "Transition de statut interdite")
-    })
+    @Operation(summary = "Changer le statut d'un colis")
     public ResponseEntity<ColisResponse> changerStatut(
-            @PathVariable Long id,
-            @Valid @RequestBody StatutRequest request
+            @PathVariable Long id, @Valid @RequestBody StatutRequest request
     ) {
         return ResponseEntity.ok(colisService.changerStatut(id, request));
     }
 
     @GetMapping("/recherche")
-    @Operation(summary = "Rechercher des colis selon plusieurs critères (paginé)")
+    @Operation(summary = "Rechercher des colis (multicritère paginé)")
     public ResponseEntity<Page<ColisResponse>> rechercher(
             @RequestParam(required = false) String reference,
             @RequestParam(required = false) StatutColis statut,
@@ -127,24 +94,15 @@ public class ColisController {
             @RequestParam(required = false) Boolean fragile,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin,
-            @ParameterObject
-            @PageableDefault(size = 20, sort = "dateCreation", direction = Sort.Direction.DESC)
+            @ParameterObject @PageableDefault(size = 20, sort = "dateCreation", direction = Sort.Direction.DESC)
             Pageable pageable
     ) {
         return ResponseEntity.ok(colisService.rechercher(
-                reference,
-                statut,
-                expediteurId,
-                destinataireId,
-                fragile,
-                dateDebut,
-                dateFin,
-                pageable
-        ));
+                reference, statut, expediteurId, destinataireId, fragile, dateDebut, dateFin, pageable));
     }
 
     @GetMapping("/non-affectes")
-    @Operation(summary = "Lister les colis non encore affectés à une tournée")
+    @Operation(summary = "Lister les colis non affectés à une tournée")
     public ResponseEntity<List<ColisResponse>> listerNonAffectes() {
         return ResponseEntity.ok(colisService.listerNonAffectes());
     }
@@ -156,21 +114,13 @@ public class ColisController {
     }
 
     @GetMapping("/{id:\\d+}/suivis")
-    @Operation(summary = "Consulter l'historique de suivi d'un colis par identifiant")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Historique retourné"),
-            @ApiResponse(responseCode = "404", description = "Colis introuvable")
-    })
+    @Operation(summary = "Historique de suivi par id")
     public ResponseEntity<List<SuiviColisResponse>> historiqueParColisId(@PathVariable Long id) {
         return ResponseEntity.ok(colisService.historiqueParColisId(id));
     }
 
     @GetMapping("/suivi/{reference}")
-    @Operation(summary = "Consulter l'historique de suivi d'un colis par référence (public)")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Historique retourné"),
-            @ApiResponse(responseCode = "404", description = "Colis introuvable")
-    })
+    @Operation(summary = "Historique de suivi par référence (public)")
     public ResponseEntity<List<SuiviColisResponse>> historiqueParReference(@PathVariable String reference) {
         return ResponseEntity.ok(colisService.historiqueParReference(reference));
     }

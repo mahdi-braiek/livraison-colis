@@ -1,7 +1,6 @@
 package tn.fst.spring.livraisoncolis.service;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -31,17 +30,12 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 @Transactional
 public class ColisServiceImpl implements IColisService {
 
     private static final List<StatutColis> STATUTS_FINAUX = List.of(StatutColis.LIVRE, StatutColis.RETOURNE);
-    private static final DateTimeFormatter FORMAT_DATE_REFERENCE = DateTimeFormatter.ofPattern("yyyyMMdd");
-
-    private static final String ROLE_ADMIN = "ROLE_ADMIN";
-    private static final String ROLE_EXPEDITEUR = "ROLE_EXPEDITEUR";
-    private static final String ROLE_LIVREUR = "ROLE_LIVREUR";
+    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final ColisRepository colisRepository;
     private final SuiviColisRepository suiviColisRepository;
@@ -52,19 +46,13 @@ public class ColisServiceImpl implements IColisService {
     @Override
     public ColisResponse creer(ColisRequest request) {
         Expediteur expediteur = trouverExpediteur(request.idExpediteur());
-        verifierAccesCreation(expediteur);
+        verifierExpediteur(expediteur);
         Destinataire destinataire = trouverDestinataire(request.idDestinataire());
 
         Colis colis = new Colis();
         colis.setReferenceColis(genererReferenceUnique());
-        colis.setDescription(request.description());
-        colis.setPoids(request.poids());
-        colis.setFragile(request.fragile());
-        colis.setMontant(tarifService.calculerMontant(request.poids(), request.fragile()));
         colis.setDateCreation(LocalDateTime.now());
-        colis.setDateLivraisonPrevue(request.dateLivraisonPrevue());
-        colis.setExpediteur(expediteur);
-        colis.setDestinataire(destinataire);
+        remplirColis(colis, request, expediteur, destinataire);
         colis.changerStatut(StatutColis.ENREGISTRE, null, "Colis enregistré");
 
         return ColisResponse.from(colisRepository.save(colis));
@@ -73,82 +61,65 @@ public class ColisServiceImpl implements IColisService {
     @Transactional(readOnly = true)
     @Override
     public ColisResponse trouverParId(Long id) {
-        Colis colis = trouverEntiteColis(id);
-        verifierAccesLecture(colis);
+        Colis colis = trouverColis(id);
+        verifierLecture(colis);
         return ColisResponse.from(colis);
     }
 
     @Transactional(readOnly = true)
     @Override
     public Page<ColisResponse> listerTous(Pageable pageable) {
-        Authentication auth = exigerAuthentification();
-        Page<Colis> page;
-        if (aRole(auth, ROLE_ADMIN)) {
-            page = colisRepository.findAll(pageable);
-        } else if (aRole(auth, ROLE_EXPEDITEUR)) {
-            page = colisRepository.findByExpediteurEmailIgnoreCase(auth.getName(), pageable);
-        } else if (aRole(auth, ROLE_LIVREUR)) {
-            page = colisRepository.findByTourneeLivreurCinIgnoreCase(auth.getName(), pageable);
-        } else {
-            throw new AccessDeniedException("Accès refusé à la liste des colis.");
+        Authentication auth = utilisateurConnecte();
+        if (aRole(auth, "ROLE_ADMIN")) {
+            return colisRepository.findAll(pageable).map(ColisResponse::from);
         }
-        return page.map(ColisResponse::from);
+        if (aRole(auth, "ROLE_EXPEDITEUR")) {
+            return colisRepository.findByExpediteurEmailIgnoreCase(auth.getName(), pageable).map(ColisResponse::from);
+        }
+        if (aRole(auth, "ROLE_LIVREUR")) {
+            return colisRepository.findByTourneeLivreurCinIgnoreCase(auth.getName(), pageable).map(ColisResponse::from);
+        }
+        throw new AccessDeniedException("Accès refusé.");
     }
 
     @Override
     public ColisResponse modifier(Long id, ColisRequest request) {
-        Colis colis = trouverEntiteColis(id);
-        verifierAccesModificationOuSuppression(colis);
+        Colis colis = trouverColis(id);
+        verifierExpediteur(colis.getExpediteur());
 
         if (STATUTS_FINAUX.contains(colis.getStatut())) {
-            throw new RegleMetierException(
-                    "Impossible de modifier un colis au statut final : " + colis.getStatut()
-            );
+            throw new RegleMetierException("Impossible de modifier un colis au statut " + colis.getStatut());
         }
         if (colis.getFacture() != null) {
             throw new RegleMetierException("Impossible de modifier un colis déjà facturé.");
         }
 
         Expediteur expediteur = trouverExpediteur(request.idExpediteur());
-        verifierAccesCreation(expediteur);
-        Destinataire destinataire = trouverDestinataire(request.idDestinataire());
-
-        colis.setDescription(request.description());
-        colis.setPoids(request.poids());
-        colis.setFragile(request.fragile());
-        colis.setMontant(tarifService.calculerMontant(request.poids(), request.fragile()));
-        colis.setDateLivraisonPrevue(request.dateLivraisonPrevue());
-        colis.setExpediteur(expediteur);
-        colis.setDestinataire(destinataire);
+        verifierExpediteur(expediteur);
+        remplirColis(colis, request, expediteur, trouverDestinataire(request.idDestinataire()));
 
         return ColisResponse.from(colisRepository.save(colis));
     }
 
     @Override
     public ColisResponse changerStatut(Long id, StatutRequest request) {
-        Colis colis = trouverEntiteColis(id);
-        verifierAccesChangementStatut(colis);
+        Colis colis = trouverColis(id);
+        verifierChangementStatut(colis);
 
-        StatutColis statutActuel = colis.getStatut();
-        StatutColis nouveauStatut = request.statut();
-
-        if (statutActuel == nouveauStatut) {
-            throw new RegleMetierException("Le colis est déjà au statut : " + nouveauStatut);
-        }
-        if (!statutActuel.peutPasserA(nouveauStatut)) {
-            throw new RegleMetierException(
-                    "Transition de statut interdite : " + statutActuel + " -> " + nouveauStatut
-            );
+        StatutColis actuel = colis.getStatut();
+        StatutColis cible = request.statut();
+        if (actuel == cible || !actuel.peutPasserA(cible)) {
+            throw new RegleMetierException("Transition de statut interdite : " + actuel + " -> " + cible);
         }
 
-        colis.changerStatut(nouveauStatut, request.lieu(), request.commentaire());
+        colis.changerStatut(cible, request.lieu(), request.commentaire());
         return ColisResponse.from(colisRepository.save(colis));
     }
 
     @Override
     public void supprimer(Long id) {
-        Colis colis = trouverEntiteColis(id);
-        verifierAccesModificationOuSuppression(colis);
+        Colis colis = trouverColis(id);
+        verifierExpediteur(colis.getExpediteur());
 
         if (colis.getFacture() != null) {
             throw new RegleMetierException("Impossible de supprimer un colis déjà facturé.");
@@ -157,10 +128,7 @@ public class ColisServiceImpl implements IColisService {
             throw new RegleMetierException("Impossible de supprimer un colis affecté à une tournée.");
         }
         if (colis.getStatut() != StatutColis.ENREGISTRE) {
-            throw new RegleMetierException(
-                    "Seul un colis au statut ENREGISTRE peut être supprimé (statut actuel : "
-                            + colis.getStatut() + ")."
-            );
+            throw new RegleMetierException("Seul un colis ENREGISTRE peut être supprimé.");
         }
 
         colisRepository.delete(colis);
@@ -169,85 +137,54 @@ public class ColisServiceImpl implements IColisService {
     @Transactional(readOnly = true)
     @Override
     public Page<ColisResponse> rechercher(
-            String reference,
-            StatutColis statut,
-            Long expediteurId,
-            Long destinataireId,
-            Boolean fragile,
-            LocalDate dateDebut,
-            LocalDate dateFin,
-            Pageable pageable
+            String reference, StatutColis statut, Long expediteurId, Long destinataireId,
+            Boolean fragile, LocalDate dateDebut, LocalDate dateFin, Pageable pageable
     ) {
-        Authentication auth = exigerAuthentification();
-        String expediteurEmail = null;
-        String livreurCin = null;
-
-        if (aRole(auth, ROLE_ADMIN)) {
-            // Aucune restriction supplémentaire
-        } else if (aRole(auth, ROLE_EXPEDITEUR)) {
-            expediteurEmail = auth.getName();
-        } else if (aRole(auth, ROLE_LIVREUR)) {
-            livreurCin = auth.getName();
-        } else {
-            throw new AccessDeniedException("Accès refusé à la recherche de colis.");
+        Authentication auth = utilisateurConnecte();
+        String expediteurEmail = aRole(auth, "ROLE_EXPEDITEUR") ? auth.getName() : null;
+        String livreurCin = aRole(auth, "ROLE_LIVREUR") ? auth.getName() : null;
+        if (!aRole(auth, "ROLE_ADMIN") && expediteurEmail == null && livreurCin == null) {
+            throw new AccessDeniedException("Accès refusé.");
         }
 
-        String refNettoyee = (reference == null || reference.isBlank()) ? null : reference.trim();
+        String ref = (reference == null || reference.isBlank()) ? null : reference.trim();
         return colisRepository.rechercherAvecPerimetre(
-                refNettoyee,
-                statut,
-                expediteurId,
-                destinataireId,
-                fragile,
-                dateDebut,
-                dateFin,
-                expediteurEmail,
-                livreurCin,
-                pageable
+                ref, statut, expediteurId, destinataireId, fragile, dateDebut, dateFin,
+                expediteurEmail, livreurCin, pageable
         ).map(ColisResponse::from);
     }
 
     @Transactional(readOnly = true)
     @Override
     public List<ColisResponse> listerNonAffectes() {
-        Authentication auth = exigerAuthentification();
-        if (!aRole(auth, ROLE_ADMIN)) {
-            throw new AccessDeniedException("Seul un administrateur peut consulter les colis non affectés.");
+        if (!aRole(utilisateurConnecte(), "ROLE_ADMIN")) {
+            throw new AccessDeniedException("Accès réservé à l'administrateur.");
         }
-        return colisRepository.findByTourneeIsNull().stream()
-                .map(ColisResponse::from)
-                .toList();
+        return colisRepository.findByTourneeIsNull().stream().map(ColisResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
     @Override
     public List<ColisResponse> listerEnRetard() {
-        Authentication auth = exigerAuthentification();
+        Authentication auth = utilisateurConnecte();
         List<Colis> colis;
-        if (aRole(auth, ROLE_ADMIN)) {
+        if (aRole(auth, "ROLE_ADMIN")) {
             colis = colisRepository.findByDateLivraisonPrevueBeforeAndStatutNotIn(LocalDate.now(), STATUTS_FINAUX);
-        } else if (aRole(auth, ROLE_EXPEDITEUR)) {
+        } else if (aRole(auth, "ROLE_EXPEDITEUR")) {
             colis = colisRepository.findByDateLivraisonPrevueBeforeAndStatutNotInAndExpediteurEmailIgnoreCase(
-                    LocalDate.now(),
-                    STATUTS_FINAUX,
-                    auth.getName()
-            );
+                    LocalDate.now(), STATUTS_FINAUX, auth.getName());
         } else {
-            throw new AccessDeniedException("Accès refusé aux colis en retard.");
+            throw new AccessDeniedException("Accès refusé.");
         }
-        return colis.stream()
-                .map(ColisResponse::from)
-                .toList();
+        return colis.stream().map(ColisResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
     @Override
     public List<SuiviColisResponse> historiqueParColisId(Long colisId) {
-        Colis colis = trouverEntiteColis(colisId);
-        verifierAccesLecture(colis);
+        verifierLecture(trouverColis(colisId));
         return suiviColisRepository.findByColisIdColisOrderByDateEvenementAscIdSuiviAsc(colisId).stream()
-                .map(SuiviColisResponse::depuis)
-                .toList();
+                .map(SuiviColisResponse::depuis).toList();
     }
 
     // Accès public : aucune authentification requise
@@ -255,14 +192,23 @@ public class ColisServiceImpl implements IColisService {
     @Override
     public List<SuiviColisResponse> historiqueParReference(String reference) {
         if (!colisRepository.existsByReferenceColis(reference)) {
-            throw new RessourceIntrouvableException("Colis introuvable avec la référence : " + reference);
+            throw new RessourceIntrouvableException("Colis introuvable : " + reference);
         }
         return suiviColisRepository.findByColisReferenceColisOrderByDateEvenementAscIdSuiviAsc(reference).stream()
-                .map(SuiviColisResponse::depuis)
-                .toList();
+                .map(SuiviColisResponse::depuis).toList();
     }
 
-    private Authentication exigerAuthentification() {
+    private void remplirColis(Colis colis, ColisRequest req, Expediteur exp, Destinataire dest) {
+        colis.setDescription(req.description());
+        colis.setPoids(req.poids());
+        colis.setFragile(req.fragile());
+        colis.setMontant(tarifService.calculerMontant(req.poids(), req.fragile()));
+        colis.setDateLivraisonPrevue(req.dateLivraisonPrevue());
+        colis.setExpediteur(exp);
+        colis.setDestinataire(dest);
+    }
+
+    private Authentication utilisateurConnecte() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
             throw new AccessDeniedException("Utilisateur non authentifié.");
@@ -271,92 +217,64 @@ public class ColisServiceImpl implements IColisService {
     }
 
     private boolean aRole(Authentication auth, String role) {
-        return auth.getAuthorities().stream()
-                .anyMatch(authority -> role.equals(authority.getAuthority()));
+        return auth.getAuthorities().stream().anyMatch(a -> role.equals(a.getAuthority()));
     }
 
-    private boolean estProprietaireExpediteur(Authentication auth, Expediteur expediteur) {
-        return expediteur != null
-                && expediteur.getEmail() != null
-                && auth.getName().equalsIgnoreCase(expediteur.getEmail());
+    private boolean estExpediteur(Authentication auth, Expediteur exp) {
+        return exp != null && exp.getEmail() != null && auth.getName().equalsIgnoreCase(exp.getEmail());
     }
 
-    private boolean estLivreurAssigne(Authentication auth, Colis colis) {
-        return colis.getTournee() != null
-                && colis.getTournee().getLivreur() != null
+    private boolean estLivreur(Authentication auth, Colis colis) {
+        return colis.getTournee() != null && colis.getTournee().getLivreur() != null
                 && colis.getTournee().getLivreur().getCin() != null
                 && auth.getName().equalsIgnoreCase(colis.getTournee().getLivreur().getCin());
     }
 
-    private void verifierAccesCreation(Expediteur expediteur) {
-        Authentication auth = exigerAuthentification();
-        if (aRole(auth, ROLE_ADMIN)) {
-            return;
+    private void verifierExpediteur(Expediteur expediteur) {
+        Authentication auth = utilisateurConnecte();
+        if (!aRole(auth, "ROLE_ADMIN") && !(aRole(auth, "ROLE_EXPEDITEUR") && estExpediteur(auth, expediteur))) {
+            throw new AccessDeniedException("Vous ne pouvez gérer que vos propres colis.");
         }
-        if (aRole(auth, ROLE_EXPEDITEUR) && estProprietaireExpediteur(auth, expediteur)) {
-            return;
-        }
-        throw new AccessDeniedException("Vous ne pouvez gérer que vos propres colis.");
     }
 
-    private void verifierAccesModificationOuSuppression(Colis colis) {
-        Authentication auth = exigerAuthentification();
-        if (aRole(auth, ROLE_ADMIN)) {
-            return;
+    private void verifierLecture(Colis colis) {
+        Authentication auth = utilisateurConnecte();
+        boolean autorise = aRole(auth, "ROLE_ADMIN")
+                || (aRole(auth, "ROLE_EXPEDITEUR") && estExpediteur(auth, colis.getExpediteur()))
+                || (aRole(auth, "ROLE_LIVREUR") && estLivreur(auth, colis));
+        if (!autorise) {
+            throw new AccessDeniedException("Accès refusé à ce colis.");
         }
-        if (aRole(auth, ROLE_EXPEDITEUR) && estProprietaireExpediteur(auth, colis.getExpediteur())) {
-            return;
-        }
-        throw new AccessDeniedException("Vous ne pouvez modifier ou supprimer que vos propres colis.");
     }
 
-    private void verifierAccesLecture(Colis colis) {
-        Authentication auth = exigerAuthentification();
-        if (aRole(auth, ROLE_ADMIN)) {
-            return;
+    private void verifierChangementStatut(Colis colis) {
+        Authentication auth = utilisateurConnecte();
+        if (!aRole(auth, "ROLE_ADMIN") && !(aRole(auth, "ROLE_LIVREUR") && estLivreur(auth, colis))) {
+            throw new AccessDeniedException("Vous ne pouvez modifier le statut que des colis de votre tournée.");
         }
-        if (aRole(auth, ROLE_EXPEDITEUR) && estProprietaireExpediteur(auth, colis.getExpediteur())) {
-            return;
-        }
-        if (aRole(auth, ROLE_LIVREUR) && estLivreurAssigne(auth, colis)) {
-            return;
-        }
-        throw new AccessDeniedException("Accès refusé à ce colis.");
     }
 
-    private void verifierAccesChangementStatut(Colis colis) {
-        Authentication auth = exigerAuthentification();
-        if (aRole(auth, ROLE_ADMIN)) {
-            return;
-        }
-        if (aRole(auth, ROLE_LIVREUR) && estLivreurAssigne(auth, colis)) {
-            return;
-        }
-        throw new AccessDeniedException("Vous ne pouvez modifier le statut que des colis de votre tournée.");
-    }
-
-    private Colis trouverEntiteColis(Long id) {
+    private Colis trouverColis(Long id) {
         return colisRepository.findById(id)
-                .orElseThrow(() -> new RessourceIntrouvableException("Colis introuvable avec l'id : " + id));
+                .orElseThrow(() -> new RessourceIntrouvableException("Colis introuvable : " + id));
     }
 
     private Expediteur trouverExpediteur(Long id) {
         return expediteurRepository.findById(id)
-                .orElseThrow(() -> new RessourceIntrouvableException("Expéditeur introuvable avec l'id : " + id));
+                .orElseThrow(() -> new RessourceIntrouvableException("Expéditeur introuvable : " + id));
     }
 
     private Destinataire trouverDestinataire(Long id) {
         return destinataireRepository.findById(id)
-                .orElseThrow(() -> new RessourceIntrouvableException("Destinataire introuvable avec l'id : " + id));
+                .orElseThrow(() -> new RessourceIntrouvableException("Destinataire introuvable : " + id));
     }
 
     private String genererReferenceUnique() {
-        String date = LocalDate.now().format(FORMAT_DATE_REFERENCE);
-        String reference;
+        String date = LocalDate.now().format(FORMAT_DATE);
+        String ref;
         do {
-            String suffixe = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
-            reference = "COL-" + date + "-" + suffixe;
-        } while (colisRepository.existsByReferenceColis(reference));
-        return reference;
+            ref = "COL-" + date + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
+        } while (colisRepository.existsByReferenceColis(ref));
+        return ref;
     }
 }
