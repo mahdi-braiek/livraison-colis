@@ -25,7 +25,7 @@ public record ColisResponse(
         Long tourneeId,
         Long factureId
 ) {
-    public static ColisResponse depuis(Colis colis) {
+    public static ColisResponse from(Colis colis) {
         return new ColisResponse(
                 colis.getIdColis(),
                 colis.getReferenceColis(),

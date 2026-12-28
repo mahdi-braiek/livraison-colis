@@ -51,9 +51,9 @@ public class ColisServiceImpl implements IColisService {
 
     @Override
     public ColisResponse creer(ColisRequest request) {
-        Expediteur expediteur = trouverExpediteur(request.expediteurId());
+        Expediteur expediteur = trouverExpediteur(request.idExpediteur());
         verifierAccesCreation(expediteur);
-        Destinataire destinataire = trouverDestinataire(request.destinataireId());
+        Destinataire destinataire = trouverDestinataire(request.idDestinataire());
 
         Colis colis = new Colis();
         colis.setReferenceColis(genererReferenceUnique());
@@ -67,7 +67,7 @@ public class ColisServiceImpl implements IColisService {
         colis.setDestinataire(destinataire);
         colis.changerStatut(StatutColis.ENREGISTRE, null, "Colis enregistré");
 
-        return ColisResponse.depuis(colisRepository.save(colis));
+        return ColisResponse.from(colisRepository.save(colis));
     }
 
     @Transactional(readOnly = true)
@@ -75,7 +75,7 @@ public class ColisServiceImpl implements IColisService {
     public ColisResponse trouverParId(Long id) {
         Colis colis = trouverEntiteColis(id);
         verifierAccesLecture(colis);
-        return ColisResponse.depuis(colis);
+        return ColisResponse.from(colis);
     }
 
     @Transactional(readOnly = true)
@@ -92,7 +92,7 @@ public class ColisServiceImpl implements IColisService {
         } else {
             throw new AccessDeniedException("Accès refusé à la liste des colis.");
         }
-        return page.map(ColisResponse::depuis);
+        return page.map(ColisResponse::from);
     }
 
     @Override
@@ -109,9 +109,9 @@ public class ColisServiceImpl implements IColisService {
             throw new RegleMetierException("Impossible de modifier un colis déjà facturé.");
         }
 
-        Expediteur expediteur = trouverExpediteur(request.expediteurId());
+        Expediteur expediteur = trouverExpediteur(request.idExpediteur());
         verifierAccesCreation(expediteur);
-        Destinataire destinataire = trouverDestinataire(request.destinataireId());
+        Destinataire destinataire = trouverDestinataire(request.idDestinataire());
 
         colis.setDescription(request.description());
         colis.setPoids(request.poids());
@@ -121,7 +121,7 @@ public class ColisServiceImpl implements IColisService {
         colis.setExpediteur(expediteur);
         colis.setDestinataire(destinataire);
 
-        return ColisResponse.depuis(colisRepository.save(colis));
+        return ColisResponse.from(colisRepository.save(colis));
     }
 
     @Override
@@ -142,7 +142,7 @@ public class ColisServiceImpl implements IColisService {
         }
 
         colis.changerStatut(nouveauStatut, request.lieu(), request.commentaire());
-        return ColisResponse.depuis(colisRepository.save(colis));
+        return ColisResponse.from(colisRepository.save(colis));
     }
 
     @Override
@@ -204,7 +204,7 @@ public class ColisServiceImpl implements IColisService {
                 expediteurEmail,
                 livreurCin,
                 pageable
-        ).map(ColisResponse::depuis);
+        ).map(ColisResponse::from);
     }
 
     @Transactional(readOnly = true)
@@ -215,7 +215,7 @@ public class ColisServiceImpl implements IColisService {
             throw new AccessDeniedException("Seul un administrateur peut consulter les colis non affectés.");
         }
         return colisRepository.findByTourneeIsNull().stream()
-                .map(ColisResponse::depuis)
+                .map(ColisResponse::from)
                 .toList();
     }
 
@@ -236,7 +236,7 @@ public class ColisServiceImpl implements IColisService {
             throw new AccessDeniedException("Accès refusé aux colis en retard.");
         }
         return colis.stream()
-                .map(ColisResponse::depuis)
+                .map(ColisResponse::from)
                 .toList();
     }
 

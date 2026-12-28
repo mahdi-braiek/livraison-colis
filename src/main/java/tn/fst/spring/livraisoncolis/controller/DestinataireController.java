@@ -2,13 +2,11 @@ package tn.fst.spring.livraisoncolis.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import jakarta.validation.Valid;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import java.net.URI;
 import tn.fst.spring.livraisoncolis.dto.DestinataireRequest;
 import tn.fst.spring.livraisoncolis.dto.DestinataireResponse;
 import tn.fst.spring.livraisoncolis.service.IDestinataireService;
@@ -23,13 +21,9 @@ public class DestinataireController {
     private final IDestinataireService destinataireService;
 
     @PostMapping
-    public ResponseEntity<DestinataireResponse> creer(@Valid @RequestBody DestinataireRequest request) {
-        DestinataireResponse response = destinataireService.creer(request);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(response.id())
-                .toUri();
-        return ResponseEntity.created(location).body(response);
+    @ResponseStatus(HttpStatus.CREATED)
+    public DestinataireResponse creer(@Valid @RequestBody DestinataireRequest request) {
+        return destinataireService.creer(request);
     }
 
     @GetMapping
@@ -49,8 +43,8 @@ public class DestinataireController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimer(@PathVariable Long id) {
         destinataireService.supprimer(id);
-        return ResponseEntity.noContent().build();
     }
 }

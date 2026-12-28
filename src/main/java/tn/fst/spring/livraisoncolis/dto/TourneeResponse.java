@@ -14,7 +14,7 @@ public record TourneeResponse(
         Long vehiculeId
 ) {
 
-    public static TourneeResponse depuis(Tournee tournee) {
+    public static TourneeResponse from(Tournee tournee) {
         return new TourneeResponse(
                 tournee.getIdTournee(),
                 tournee.getDateTournee(),

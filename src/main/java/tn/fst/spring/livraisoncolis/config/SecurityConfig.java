@@ -14,9 +14,9 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import tn.fst.spring.livraisoncolis.exception.ErreurApi;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 
 @Configuration
 @EnableWebSecurity
@@ -47,15 +47,13 @@ public class SecurityConfig {
                                 ecrireErreurJson(
                                         response,
                                         HttpStatus.UNAUTHORIZED,
-                                        "Authentification requise.",
-                                        request.getRequestURI()
+                                        "Authentification requise."
                                 ))
                         .accessDeniedHandler((request, response, accessDeniedException) ->
                                 ecrireErreurJson(
                                         response,
                                         HttpStatus.FORBIDDEN,
-                                        "Accès refusé pour cette ressource.",
-                                        request.getRequestURI()
+                                        "Accès refusé pour cette ressource."
                                 ))
                 );
 
@@ -70,21 +68,18 @@ public class SecurityConfig {
     private void ecrireErreurJson(
             HttpServletResponse response,
             HttpStatus status,
-            String message,
-            String chemin
+            String message
     ) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
+        ErreurApi erreur = ErreurApi.de(status.value(), message);
+        String messageEchappe = erreur.message()
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"");
         String body = """
-                {"horodatage":"%s","statut":%d,"erreur":"%s","message":"%s","chemin":"%s"}
-                """.formatted(
-                LocalDateTime.now(),
-                status.value(),
-                status.getReasonPhrase(),
-                message.replace("\"", "\\\""),
-                chemin.replace("\"", "\\\"")
-        );
+                {"status":%d,"message":"%s","date":"%s"}
+                """.formatted(erreur.status(), messageEchappe, erreur.date());
         response.getWriter().write(body);
     }
 }

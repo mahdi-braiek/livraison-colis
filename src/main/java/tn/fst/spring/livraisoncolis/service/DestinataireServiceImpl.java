@@ -37,13 +37,13 @@ public class DestinataireServiceImpl implements IDestinataireService {
         } else {
             resultats = destinataireRepository.findAll();
         }
-        return resultats.stream().map(DestinataireResponse::depuis).toList();
+        return resultats.stream().map(DestinataireResponse::from).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public DestinataireResponse trouverParId(Long id) {
-        return DestinataireResponse.depuis(trouver(id));
+        return DestinataireResponse.from(trouver(id));
     }
 
     @Override
@@ -67,7 +67,7 @@ public class DestinataireServiceImpl implements IDestinataireService {
         d.setAdresse(r.adresse());
         d.setVille(r.ville());
         d.setCodePostal(r.codePostal());
-        return DestinataireResponse.depuis(destinataireRepository.save(d));
+        return DestinataireResponse.from(destinataireRepository.save(d));
     }
 
     private Destinataire trouver(Long id) {

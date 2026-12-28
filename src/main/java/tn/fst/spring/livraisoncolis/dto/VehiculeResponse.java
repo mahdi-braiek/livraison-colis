@@ -13,7 +13,7 @@ public record VehiculeResponse(
         boolean disponible
 ) {
 
-    public static VehiculeResponse depuis(Vehicule vehicule) {
+    public static VehiculeResponse from(Vehicule vehicule) {
         return new VehiculeResponse(
                 vehicule.getIdVehicule(),
                 vehicule.getImmatriculation(),

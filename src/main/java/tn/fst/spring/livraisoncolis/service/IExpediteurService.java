@@ -11,6 +11,8 @@ public interface IExpediteurService {
 
     List<ExpediteurResponse> retrieveAllExpediteurs();
 
+    List<ExpediteurResponse> retrieveAllExpediteurs(String ville);
+
     ExpediteurResponse retrieveExpediteur(Long id);
 
     ExpediteurResponse addExpediteur(ExpediteurRequest request);

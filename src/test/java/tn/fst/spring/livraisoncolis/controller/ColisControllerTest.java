@@ -23,7 +23,9 @@ import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -62,8 +64,8 @@ class ColisControllerTest {
                   "poids": 1.5,
                   "fragile": false,
                   "dateLivraisonPrevue": "%s",
-                  "expediteurId": 1,
-                  "destinataireId": 2
+                  "idExpediteur": 1,
+                  "idDestinataire": 2
                 }
                 """.formatted(LocalDate.now().plusDays(2));
 
@@ -76,13 +78,21 @@ class ColisControllerTest {
     }
 
     @Test
+    void historiqueParReferenceResteDistinctDeHistoriqueParId() throws Exception {
+        mockMvc.perform(get("/api/colis/suivi/suivis"))
+                .andExpect(status().isOk());
+
+        verify(colisService).historiqueParReference("suivis");
+    }
+
+    @Test
     void trouverParIdRetourne404SiAbsent() throws Exception {
         when(colisService.trouverParId(99L))
                 .thenThrow(new RessourceIntrouvableException("Colis introuvable"));
 
         mockMvc.perform(get("/api/colis/99"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.statut").value(404));
+                .andExpect(jsonPath("$.status").value(404));
     }
 
     @Test
@@ -92,7 +102,7 @@ class ColisControllerTest {
 
         mockMvc.perform(get("/api/colis/21"))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.statut").value(403));
+                .andExpect(jsonPath("$.status").value(403));
     }
 
     @Test
@@ -104,7 +114,7 @@ class ColisControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"statut\": \"LIVRE\"}"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.statut").value(409));
+                .andExpect(jsonPath("$.status").value(409));
     }
 
     @Test
@@ -114,8 +124,8 @@ class ColisControllerTest {
                   "poids": -2,
                   "fragile": false,
                   "dateLivraisonPrevue": "%s",
-                  "expediteurId": 1,
-                  "destinataireId": 2
+                  "idExpediteur": 1,
+                  "idDestinataire": 2
                 }
                 """.formatted(LocalDate.now().plusDays(2));
 
@@ -123,7 +133,7 @@ class ColisControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.statut").value(400))
-                .andExpect(jsonPath("$.details.poids").exists());
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value(containsString("poids : Le poids du colis")));
     }
 }

@@ -30,13 +30,13 @@ public class LivreurServiceImpl implements ILivreurService {
     @Override
     @Transactional(readOnly = true)
     public List<LivreurResponse> listerTous() {
-        return livreurRepository.findAll().stream().map(LivreurResponse::depuis).toList();
+        return livreurRepository.findAll().stream().map(LivreurResponse::from).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public LivreurResponse trouverParId(Long id) {
-        return LivreurResponse.depuis(trouver(id));
+        return LivreurResponse.from(trouver(id));
     }
 
     /** Sans date : livreurs marqués disponibles. Avec date : et sans tournée ce jour-là. */
@@ -46,7 +46,7 @@ public class LivreurServiceImpl implements ILivreurService {
         List<Livreur> livreurs = date == null
                 ? livreurRepository.findByDisponibleTrue()
                 : livreurRepository.disponiblesLe(date);
-        return livreurs.stream().map(LivreurResponse::depuis).toList();
+        return livreurs.stream().map(LivreurResponse::from).toList();
     }
 
     @Override
@@ -72,7 +72,7 @@ public class LivreurServiceImpl implements ILivreurService {
         livreur.setTelephone(r.telephone());
         livreur.setNumeroPermis(r.numeroPermis());
         livreur.setDisponible(r.disponible());
-        return LivreurResponse.depuis(livreurRepository.save(livreur));
+        return LivreurResponse.from(livreurRepository.save(livreur));
     }
 
     private void verifierCinUnique(String cin, Long idCourant) {

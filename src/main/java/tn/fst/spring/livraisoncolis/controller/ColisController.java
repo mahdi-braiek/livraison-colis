@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,8 +23,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tn.fst.spring.livraisoncolis.dto.ColisRequest;
 import tn.fst.spring.livraisoncolis.dto.ColisResponse;
 import tn.fst.spring.livraisoncolis.dto.StatutRequest;
@@ -31,7 +32,6 @@ import tn.fst.spring.livraisoncolis.dto.SuiviColisResponse;
 import tn.fst.spring.livraisoncolis.enums.StatutColis;
 import tn.fst.spring.livraisoncolis.service.IColisService;
 
-import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -50,13 +50,9 @@ public class ColisController {
             @ApiResponse(responseCode = "400", description = "Données invalides"),
             @ApiResponse(responseCode = "404", description = "Expéditeur ou destinataire introuvable")
     })
-    public ResponseEntity<ColisResponse> creer(@Valid @RequestBody ColisRequest request) {
-        ColisResponse response = colisService.creer(request);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(response.id())
-                .toUri();
-        return ResponseEntity.created(location).body(response);
+    @ResponseStatus(HttpStatus.CREATED)
+    public ColisResponse creer(@Valid @RequestBody ColisRequest request) {
+        return colisService.creer(request);
     }
 
     @GetMapping
@@ -101,9 +97,9 @@ public class ColisController {
             @ApiResponse(responseCode = "404", description = "Colis introuvable"),
             @ApiResponse(responseCode = "409", description = "Suppression interdite par une règle métier")
     })
-    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimer(@PathVariable Long id) {
         colisService.supprimer(id);
-        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/statut")
@@ -159,7 +155,7 @@ public class ColisController {
         return ResponseEntity.ok(colisService.listerEnRetard());
     }
 
-    @GetMapping("/{id}/suivis")
+    @GetMapping("/{id:\\d+}/suivis")
     @Operation(summary = "Consulter l'historique de suivi d'un colis par identifiant")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Historique retourné"),

@@ -32,8 +32,7 @@ public class ExpediteurController {
     public List<ExpediteurResponse> retrieveAllExpediteurs(
             @RequestParam(required = false) String ville
     ) {
-        return ville == null ? expediteurService.retrieveAllExpediteurs()
-                : expediteurService.expediteursParVille(ville);
+        return expediteurService.retrieveAllExpediteurs(ville);
     }
 
     @GetMapping("/{id}")

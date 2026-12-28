@@ -7,14 +7,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.List;
 
 @RestControllerAdvice
 public class GestionnaireErreurs {
@@ -60,15 +58,13 @@ public class GestionnaireErreurs {
             MethodArgumentNotValidException ex,
             HttpServletRequest request
     ) {
-        Map<String, String> details = new LinkedHashMap<>();
-        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-            details.putIfAbsent(error.getField(), error.getDefaultMessage());
-        }
-        return construireReponseValidation(
+        List<String> details = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField() + " : " + error.getDefaultMessage())
+                .toList();
+        return construireReponse(
                 HttpStatus.BAD_REQUEST,
-                "Données de requête invalides.",
-                request,
-                details
+                messageAvecDetails("Données de requête invalides.", details),
+                request
         );
     }
 
@@ -77,15 +73,13 @@ public class GestionnaireErreurs {
             ConstraintViolationException ex,
             HttpServletRequest request
     ) {
-        Map<String, String> details = new LinkedHashMap<>();
-        ex.getConstraintViolations().forEach(violation ->
-                details.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage())
-        );
-        return construireReponseValidation(
+        List<String> details = ex.getConstraintViolations().stream()
+                .map(violation -> violation.getPropertyPath() + " : " + violation.getMessage())
+                .toList();
+        return construireReponse(
                 HttpStatus.BAD_REQUEST,
-                "Paramètres de requête invalides.",
-                request,
-                details
+                messageAvecDetails("Paramètres de requête invalides.", details),
+                request
         );
     }
 
@@ -106,28 +100,10 @@ public class GestionnaireErreurs {
             String message,
             HttpServletRequest request
     ) {
-        ErreurApi corps = ErreurApi.de(
-                status.value(),
-                status.getReasonPhrase(),
-                message,
-                request.getRequestURI()
-        );
-        return ResponseEntity.status(status).body(corps);
+        return ResponseEntity.status(status).body(ErreurApi.de(status.value(), message));
     }
 
-    private ResponseEntity<ErreurApi> construireReponseValidation(
-            HttpStatus status,
-            String message,
-            HttpServletRequest request,
-            Map<String, String> details
-    ) {
-        ErreurApi corps = ErreurApi.deValidation(
-                status.value(),
-                status.getReasonPhrase(),
-                message,
-                request.getRequestURI(),
-                details
-        );
-        return ResponseEntity.status(status).body(corps);
+    private String messageAvecDetails(String message, List<String> details) {
+        return details.isEmpty() ? message : message + " " + String.join("; ", details);
     }
 }

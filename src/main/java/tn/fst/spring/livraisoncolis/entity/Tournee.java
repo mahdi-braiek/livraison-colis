@@ -1,6 +1,7 @@
 package tn.fst.spring.livraisoncolis.entity;
 
 import tn.fst.spring.livraisoncolis.enums.StatutTournee;
+import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -19,7 +20,6 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -61,22 +61,15 @@ public class Tournee {
 
     public double capaciteRestante() {
         if (vehicule == null) {
-            throw new IllegalStateException("Un véhicule doit être affecté à la tournée.");
+            throw new RegleMetierException("Un véhicule doit être affecté à la tournée.");
         }
         return vehicule.getCapaciteKg() - chargeTotale();
     }
 
     public void ajouterColis(Colis colis) {
-        Objects.requireNonNull(colis, "Le colis ne peut pas être null.");
-        if (colis.getPoids() <= 0) {
-            throw new IllegalArgumentException("Le poids du colis doit être positif.");
-        }
         if (this.colis.contains(colis)) {
             colis.setTournee(this);
             return;
-        }
-        if (vehicule != null && chargeTotale() + colis.getPoids() > vehicule.getCapaciteKg()) {
-            throw new IllegalArgumentException("La capacité du véhicule serait dépassée.");
         }
 
         if (colis.getTournee() != null) {

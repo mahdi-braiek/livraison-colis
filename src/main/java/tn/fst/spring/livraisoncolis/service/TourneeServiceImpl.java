@@ -19,6 +19,7 @@ import tn.fst.spring.livraisoncolis.repository.LivreurRepository;
 import tn.fst.spring.livraisoncolis.repository.TourneeRepository;
 import tn.fst.spring.livraisoncolis.repository.VehiculeRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -35,26 +36,36 @@ public class TourneeServiceImpl implements ITourneeService {
     @Override
     @Transactional(readOnly = true)
     public List<TourneeResponse> retrieveAllTournees() {
-        return tourneeRepository.findAll().stream().map(TourneeResponse::depuis).toList();
+        return tourneeRepository.findAll().stream().map(TourneeResponse::from).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TourneeResponse> retrieveTournees(LocalDate date) {
+        List<Tournee> tournees = date == null
+                ? tourneeRepository.findAll()
+                : tourneeRepository.findByDateTournee(date);
+        return tournees.stream().map(TourneeResponse::from).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public TourneeResponse retrieveTournee(Long id) {
-        return TourneeResponse.depuis(trouverTournee(id));
+        return TourneeResponse.from(trouverTournee(id));
     }
 
     @Override
     public TourneeResponse addTournee(TourneeRequest request) {
         Tournee tournee = renseigner(new Tournee(), request);
+        tournee.setStatutTournee(StatutTournee.PLANIFIEE);
         verifierDisponibilitePourCreation(tournee);
-        return TourneeResponse.depuis(tourneeRepository.save(tournee));
+        return TourneeResponse.from(tourneeRepository.save(tournee));
     }
 
     @Override
     public TourneeResponse modifyTournee(Long id, TourneeRequest request) {
         Tournee tournee = renseigner(trouverTournee(id), request);
-        return TourneeResponse.depuis(tourneeRepository.save(tournee));
+        return TourneeResponse.from(tourneeRepository.save(tournee));
     }
 
     @Override
@@ -73,9 +84,33 @@ public class TourneeServiceImpl implements ITourneeService {
         if (colis.getTournee() != null) {
             throw new RegleMetierException("Le colis est déjà affecté à une tournée.");
         }
+        verifierTransition(colis, StatutColis.PRIS_EN_CHARGE);
+        if (tournee.chargeTotale() + colis.getPoids() > tournee.getVehicule().getCapaciteKg()) {
+            throw new RegleMetierException("Capacité du véhicule dépassée");
+        }
 
         tournee.ajouterColis(colis);
-        return TourneeResponse.depuis(tourneeRepository.save(tournee));
+        colis.setTournee(tournee);
+        colis.changerStatut(
+                StatutColis.PRIS_EN_CHARGE,
+                null,
+                "Affecté à la tournée " + idTournee
+        );
+        return TourneeResponse.from(tourneeRepository.save(tournee));
+    }
+
+    @Override
+    public void retirerColis(Long idTournee, Long idColis) {
+        Tournee tournee = trouverTournee(idTournee);
+        Colis colis = colisRepository.findById(idColis)
+                .orElseThrow(() -> new RessourceIntrouvableException(
+                        "Colis introuvable avec l'identifiant " + idColis
+                ));
+        if (!tournee.getColis().contains(colis)) {
+            throw new RegleMetierException("Le colis n'est pas affecté à cette tournée.");
+        }
+        tournee.getColis().remove(colis);
+        colis.setTournee(null);
     }
 
     @Override
@@ -87,8 +122,16 @@ public class TourneeServiceImpl implements ITourneeService {
         if (tournee.getColis().isEmpty()) {
             throw new RegleMetierException("Une tournée vide ne peut pas être démarrée.");
         }
+        tournee.getColis().forEach(colis ->
+                verifierTransition(colis, StatutColis.EN_COURS_DE_LIVRAISON)
+        );
+        tournee.getColis().forEach(colis -> colis.changerStatut(
+                StatutColis.EN_COURS_DE_LIVRAISON,
+                null,
+                "Tournée démarrée"
+        ));
         tournee.setStatutTournee(StatutTournee.EN_COURS);
-        return TourneeResponse.depuis(tourneeRepository.save(tournee));
+        return TourneeResponse.from(tourneeRepository.save(tournee));
     }
 
     @Override
@@ -99,13 +142,16 @@ public class TourneeServiceImpl implements ITourneeService {
         }
         tournee.getColis().stream()
                 .filter(colis -> colis.getStatut() == StatutColis.EN_COURS_DE_LIVRAISON)
-                .forEach(colis -> colis.changerStatut(
-                        StatutColis.ECHEC_LIVRAISON,
-                        null,
-                        "Échec de livraison à la clôture de la tournée"
-                ));
+                .forEach(colis -> {
+                    verifierTransition(colis, StatutColis.ECHEC_LIVRAISON);
+                    colis.changerStatut(
+                            StatutColis.ECHEC_LIVRAISON,
+                            null,
+                            "Échec de livraison à la clôture de la tournée"
+                    );
+                });
         tournee.setStatutTournee(StatutTournee.TERMINEE);
-        return TourneeResponse.depuis(tourneeRepository.save(tournee));
+        return TourneeResponse.from(tourneeRepository.save(tournee));
     }
 
     @Override
@@ -126,17 +172,16 @@ public class TourneeServiceImpl implements ITourneeService {
     }
 
     private Tournee renseigner(Tournee tournee, TourneeRequest request) {
-        Livreur livreur = livreurRepository.findById(request.livreurId())
+        Livreur livreur = livreurRepository.findById(request.idLivreur())
                 .orElseThrow(() -> new RessourceIntrouvableException(
-                        "Livreur introuvable avec l'identifiant " + request.livreurId()
+                        "Livreur introuvable avec l'identifiant " + request.idLivreur()
                 ));
-        Vehicule vehicule = vehiculeRepository.findById(request.vehiculeId())
+        Vehicule vehicule = vehiculeRepository.findById(request.idVehicule())
                 .orElseThrow(() -> new RessourceIntrouvableException(
-                        "Véhicule introuvable avec l'identifiant " + request.vehiculeId()
+                        "Véhicule introuvable avec l'identifiant " + request.idVehicule()
                 ));
         tournee.setDateTournee(request.dateTournee());
         tournee.setZone(request.zone());
-        tournee.setStatutTournee(request.statutTournee());
         livreur.ajouterTournee(tournee);
         vehicule.ajouterTournee(tournee);
         return tournee;
@@ -155,6 +200,14 @@ public class TourneeServiceImpl implements ITourneeService {
                 || tourneeRepository.vehiculeOccupe(
                         tournee.getVehicule().getIdVehicule(), tournee.getDateTournee())) {
             throw new RegleMetierException("Le véhicule n'est pas disponible à cette date.");
+        }
+    }
+
+    private void verifierTransition(Colis colis, StatutColis cible) {
+        if (colis.getStatut() == null || !colis.getStatut().peutPasserA(cible)) {
+            throw new RegleMetierException(
+                    "Transition de statut interdite : " + colis.getStatut() + " -> " + cible
+            );
         }
     }
 }

@@ -36,6 +36,12 @@ public class ExpediteurServiceImpl implements IExpediteurService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<ExpediteurResponse> retrieveAllExpediteurs(String ville) {
+        return ville == null ? retrieveAllExpediteurs() : expediteursParVille(ville);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public ExpediteurResponse retrieveExpediteur(Long id) {
         return ExpediteurResponse.from(trouverExpediteur(id));
     }
@@ -102,7 +108,7 @@ public class ExpediteurServiceImpl implements IExpediteurService {
     public List<ColisResponse> colisDeLExpediteur(Long id) {
         trouverExpediteur(id);
         return colisRepository.findByExpediteurIdExpediteur(id)
-                .stream().map(ColisResponse::depuis).toList();
+                .stream().map(ColisResponse::from).toList();
     }
 
     @Override

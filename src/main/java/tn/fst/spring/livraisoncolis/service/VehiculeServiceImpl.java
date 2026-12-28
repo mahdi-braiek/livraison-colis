@@ -24,26 +24,26 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     @Transactional(readOnly = true)
     public List<VehiculeResponse> retrieveAllVehicules() {
-        return vehiculeRepository.findAll().stream().map(VehiculeResponse::depuis).toList();
+        return vehiculeRepository.findAll().stream().map(VehiculeResponse::from).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public VehiculeResponse retrieveVehicule(Long id) {
-        return VehiculeResponse.depuis(trouverVehicule(id));
+        return VehiculeResponse.from(trouverVehicule(id));
     }
 
     @Override
     public VehiculeResponse addVehicule(VehiculeRequest request) {
         verifierImmatriculationUnique(request.immatriculation(), null);
-        return VehiculeResponse.depuis(vehiculeRepository.save(renseigner(new Vehicule(), request)));
+        return VehiculeResponse.from(vehiculeRepository.save(renseigner(new Vehicule(), request)));
     }
 
     @Override
     public VehiculeResponse modifyVehicule(Long id, VehiculeRequest request) {
         Vehicule vehicule = trouverVehicule(id);
         verifierImmatriculationUnique(request.immatriculation(), id);
-        return VehiculeResponse.depuis(vehiculeRepository.save(renseigner(vehicule, request)));
+        return VehiculeResponse.from(vehiculeRepository.save(renseigner(vehicule, request)));
     }
 
     @Override
@@ -60,7 +60,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Transactional(readOnly = true)
     public List<VehiculeResponse> vehiculesDisponibles(double capaciteMinimale) {
         return vehiculeRepository.findByDisponibleTrueAndCapaciteKgGreaterThanEqual(capaciteMinimale)
-                .stream().map(VehiculeResponse::depuis).toList();
+                .stream().map(VehiculeResponse::from).toList();
     }
 
     @Override
@@ -70,7 +70,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
                 .orElseThrow(() -> new RessourceIntrouvableException(
                         "Véhicule introuvable avec l'immatriculation " + immatriculation
                 ));
-        return VehiculeResponse.depuis(vehicule);
+        return VehiculeResponse.from(vehicule);
     }
 
     private Vehicule trouverVehicule(Long id) {
