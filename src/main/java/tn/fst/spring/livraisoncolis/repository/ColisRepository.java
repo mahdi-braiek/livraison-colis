@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import tn.fst.spring.livraisoncolis.entity.Colis;
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.entity.StatutColis;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -79,8 +79,8 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
             LEFT JOIN t.livreur l
             WHERE (:reference IS NULL OR LOWER(c.referenceColis) LIKE LOWER(CONCAT('%', :reference, '%')))
               AND (:statut IS NULL OR c.statut = :statut)
-              AND (:expediteurId IS NULL OR c.expediteur.idExpediteur = :expediteurId)
-              AND (:destinataireId IS NULL OR c.destinataire.idDestinataire = :destinataireId)
+              AND (:idExpediteur IS NULL OR c.expediteur.idExpediteur = :idExpediteur)
+              AND (:idDestinataire IS NULL OR c.destinataire.idDestinataire = :idDestinataire)
               AND (:fragile IS NULL OR c.fragile = :fragile)
               AND (:dateDebut IS NULL OR c.dateLivraisonPrevue >= :dateDebut)
               AND (:dateFin IS NULL OR c.dateLivraisonPrevue <= :dateFin)
@@ -90,8 +90,8 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
     Page<Colis> rechercherAvecPerimetre(
             @Param("reference") String reference,
             @Param("statut") StatutColis statut,
-            @Param("expediteurId") Long expediteurId,
-            @Param("destinataireId") Long destinataireId,
+            @Param("idExpediteur") Long idExpediteur,
+            @Param("idDestinataire") Long idDestinataire,
             @Param("fragile") Boolean fragile,
             @Param("dateDebut") LocalDate dateDebut,
             @Param("dateFin") LocalDate dateFin,
@@ -103,8 +103,8 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
     default Page<Colis> rechercher(
             String reference,
             StatutColis statut,
-            Long expediteurId,
-            Long destinataireId,
+            Long idExpediteur,
+            Long idDestinataire,
             Boolean fragile,
             LocalDate dateDebut,
             LocalDate dateFin,
@@ -113,8 +113,8 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
         return rechercherAvecPerimetre(
                 reference,
                 statut,
-                expediteurId,
-                destinataireId,
+                idExpediteur,
+                idDestinataire,
                 fragile,
                 dateDebut,
                 dateFin,
@@ -130,7 +130,7 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
     @Query("""
             SELECT c FROM Colis c
             WHERE c.expediteur.idExpediteur = :expediteurId
-              AND c.statut = tn.fst.spring.livraisoncolis.enums.StatutColis.LIVRE
+              AND c.statut = tn.fst.spring.livraisoncolis.entity.StatutColis.LIVRE
               AND c.facture IS NULL
             """)
     List<Colis> colisAFacturer(@Param("expediteurId") Long expediteurId);
@@ -159,7 +159,7 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
     @Query("""
             SELECT new tn.fst.spring.livraisoncolis.dto.ChiffreAffaires(e.idExpediteur, e.raisonSociale, SUM(c.montant))
             FROM Colis c JOIN c.expediteur e
-            WHERE c.statut = tn.fst.spring.livraisoncolis.enums.StatutColis.LIVRE
+            WHERE c.statut = tn.fst.spring.livraisoncolis.entity.StatutColis.LIVRE
             GROUP BY e.idExpediteur, e.raisonSociale
             ORDER BY SUM(c.montant) DESC
             """)
@@ -168,7 +168,7 @@ public interface ColisRepository extends JpaRepository<Colis, Long> {
     @Query("""
             SELECT new tn.fst.spring.livraisoncolis.dto.PerformanceLivreur(l.idLivreur, l.nomLiv, l.prenomLiv, COUNT(c))
             FROM Colis c JOIN c.tournee t JOIN t.livreur l
-            WHERE c.statut = tn.fst.spring.livraisoncolis.enums.StatutColis.LIVRE
+            WHERE c.statut = tn.fst.spring.livraisoncolis.entity.StatutColis.LIVRE
             GROUP BY l.idLivreur, l.nomLiv, l.prenomLiv
             ORDER BY COUNT(c) DESC
             """)

@@ -10,8 +10,8 @@ import tn.fst.spring.livraisoncolis.entity.Colis;
 import tn.fst.spring.livraisoncolis.entity.Livreur;
 import tn.fst.spring.livraisoncolis.entity.Tournee;
 import tn.fst.spring.livraisoncolis.entity.Vehicule;
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
-import tn.fst.spring.livraisoncolis.enums.StatutTournee;
+import tn.fst.spring.livraisoncolis.entity.StatutColis;
+import tn.fst.spring.livraisoncolis.entity.StatutTournee;
 import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 import tn.fst.spring.livraisoncolis.exception.RessourceIntrouvableException;
 import tn.fst.spring.livraisoncolis.repository.ColisRepository;
@@ -21,6 +21,7 @@ import tn.fst.spring.livraisoncolis.repository.VehiculeRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @Slf4j
@@ -64,7 +65,33 @@ public class TourneeServiceImpl implements ITourneeService {
 
     @Override
     public TourneeResponse modifyTournee(Long id, TourneeRequest request) {
-        Tournee tournee = renseigner(trouverTournee(id), request);
+        Tournee tournee = trouverTournee(id);
+        if (tournee.getStatutTournee() != StatutTournee.PLANIFIEE) {
+            throw new RegleMetierException("Seule une tournée planifiée peut être modifiée.");
+        }
+
+        Livreur livreur = livreurRepository.findById(request.idLivreur())
+                .orElseThrow(() -> new RessourceIntrouvableException(
+                        "Livreur introuvable avec l'identifiant " + request.idLivreur()
+                ));
+        Vehicule vehicule = vehiculeRepository.findById(request.idVehicule())
+                .orElseThrow(() -> new RessourceIntrouvableException(
+                        "Véhicule introuvable avec l'identifiant " + request.idVehicule()
+                ));
+        verifierDisponibilitePourModification(tournee, livreur, vehicule, request.dateTournee());
+
+        boolean vehiculeModifie = !Objects.equals(
+                tournee.getVehicule().getIdVehicule(),
+                vehicule.getIdVehicule()
+        );
+        if (vehiculeModifie && tournee.chargeTotale() > vehicule.getCapaciteKg()) {
+            throw new RegleMetierException("Capacité du véhicule dépassée");
+        }
+
+        tournee.setDateTournee(request.dateTournee());
+        tournee.setZone(request.zone());
+        livreur.ajouterTournee(tournee);
+        vehicule.ajouterTournee(tournee);
         return TourneeResponse.from(tourneeRepository.save(tournee));
     }
 
@@ -157,8 +184,11 @@ public class TourneeServiceImpl implements ITourneeService {
     @Override
     public void removeTournee(Long id) {
         Tournee tournee = trouverTournee(id);
-        if (!tournee.getColis().isEmpty()) {
-            throw new RegleMetierException("Impossible de supprimer une tournée qui contient des colis.");
+        if (tournee.getStatutTournee() != StatutTournee.PLANIFIEE) {
+            throw new RegleMetierException("Seule une tournée planifiée peut être supprimée.");
+        }
+        for (Colis colis : List.copyOf(tournee.getColis())) {
+            colis.retirerDeTournee();
         }
         tourneeRepository.delete(tournee);
         log.info("Tournée supprimée : {}", id);
@@ -199,6 +229,24 @@ public class TourneeServiceImpl implements ITourneeService {
         if (!tournee.getVehicule().isDisponible()
                 || tourneeRepository.vehiculeOccupe(
                         tournee.getVehicule().getIdVehicule(), tournee.getDateTournee())) {
+            throw new RegleMetierException("Le véhicule n'est pas disponible à cette date.");
+        }
+    }
+
+    private void verifierDisponibilitePourModification(
+            Tournee tournee,
+            Livreur livreur,
+            Vehicule vehicule,
+            LocalDate date
+    ) {
+        if (!livreur.isDisponible()
+                || tourneeRepository.livreurOccupeAutreTournee(
+                        livreur.getIdLivreur(), date, tournee.getIdTournee())) {
+            throw new RegleMetierException("Le livreur n'est pas disponible à cette date.");
+        }
+        if (!vehicule.isDisponible()
+                || tourneeRepository.vehiculeOccupeAutreTournee(
+                        vehicule.getIdVehicule(), date, tournee.getIdTournee())) {
             throw new RegleMetierException("Le véhicule n'est pas disponible à cette date.");
         }
     }

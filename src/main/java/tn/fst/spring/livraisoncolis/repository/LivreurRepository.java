@@ -21,7 +21,7 @@ public interface LivreurRepository extends JpaRepository<Livreur, Long> {
                   SELECT t.idTournee FROM Tournee t
                   WHERE t.livreur = l
                     AND t.dateTournee = :date
-                    AND t.statutTournee <> tn.fst.spring.livraisoncolis.enums.StatutTournee.ANNULEE)
+                    AND t.statutTournee <> tn.fst.spring.livraisoncolis.entity.StatutTournee.ANNULEE)
             """)
     List<Livreur> disponiblesLe(@Param("date") LocalDate date);
 }

@@ -15,7 +15,7 @@ import tn.fst.spring.livraisoncolis.dto.SuiviColisResponse;
 import tn.fst.spring.livraisoncolis.entity.Colis;
 import tn.fst.spring.livraisoncolis.entity.Destinataire;
 import tn.fst.spring.livraisoncolis.entity.Expediteur;
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.entity.StatutColis;
 import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 import tn.fst.spring.livraisoncolis.exception.RessourceIntrouvableException;
 import tn.fst.spring.livraisoncolis.repository.ColisRepository;
@@ -27,7 +27,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 @RequiredArgsConstructor
@@ -35,7 +35,7 @@ import java.util.UUID;
 public class ColisServiceImpl implements IColisService {
 
     private static final List<StatutColis> STATUTS_FINAUX = List.of(StatutColis.LIVRE, StatutColis.RETOURNE);
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final DateTimeFormatter FORMAT_ANNEE = DateTimeFormatter.ofPattern("yyyy");
 
     private final ColisRepository colisRepository;
     private final SuiviColisRepository suiviColisRepository;
@@ -53,6 +53,7 @@ public class ColisServiceImpl implements IColisService {
         colis.setReferenceColis(genererReferenceUnique());
         colis.setDateCreation(LocalDateTime.now());
         remplirColis(colis, request, expediteur, destinataire);
+        colis.setMontant(tarifService.calculerMontant(request.poids(), request.fragile()));
         colis.changerStatut(StatutColis.ENREGISTRE, null, "Colis enregistré");
 
         return ColisResponse.from(colisRepository.save(colis));
@@ -87,16 +88,22 @@ public class ColisServiceImpl implements IColisService {
         Colis colis = trouverColis(id);
         verifierExpediteur(colis.getExpediteur());
 
-        if (STATUTS_FINAUX.contains(colis.getStatut())) {
-            throw new RegleMetierException("Impossible de modifier un colis au statut " + colis.getStatut());
-        }
-        if (colis.getFacture() != null) {
-            throw new RegleMetierException("Impossible de modifier un colis déjà facturé.");
+        if (colis.getStatut() != StatutColis.ENREGISTRE
+                || colis.getTournee() != null
+                || colis.getFacture() != null) {
+            throw new RegleMetierException(
+                    "Seul un colis ENREGISTRE sans tournée ni facture peut être modifié."
+            );
         }
 
         Expediteur expediteur = trouverExpediteur(request.idExpediteur());
         verifierExpediteur(expediteur);
+        boolean tarifModifie = Double.compare(colis.getPoids(), request.poids()) != 0
+                || colis.isFragile() != request.fragile();
         remplirColis(colis, request, expediteur, trouverDestinataire(request.idDestinataire()));
+        if (tarifModifie) {
+            colis.setMontant(tarifService.calculerMontant(request.poids(), request.fragile()));
+        }
 
         return ColisResponse.from(colisRepository.save(colis));
     }
@@ -137,7 +144,7 @@ public class ColisServiceImpl implements IColisService {
     @Transactional(readOnly = true)
     @Override
     public Page<ColisResponse> rechercher(
-            String reference, StatutColis statut, Long expediteurId, Long destinataireId,
+            String reference, StatutColis statut, Long idExpediteur, Long idDestinataire,
             Boolean fragile, LocalDate dateDebut, LocalDate dateFin, Pageable pageable
     ) {
         Authentication auth = utilisateurConnecte();
@@ -149,7 +156,7 @@ public class ColisServiceImpl implements IColisService {
 
         String ref = (reference == null || reference.isBlank()) ? null : reference.trim();
         return colisRepository.rechercherAvecPerimetre(
-                ref, statut, expediteurId, destinataireId, fragile, dateDebut, dateFin,
+                ref, statut, idExpediteur, idDestinataire, fragile, dateDebut, dateFin,
                 expediteurEmail, livreurCin, pageable
         ).map(ColisResponse::from);
     }
@@ -202,7 +209,6 @@ public class ColisServiceImpl implements IColisService {
         colis.setDescription(req.description());
         colis.setPoids(req.poids());
         colis.setFragile(req.fragile());
-        colis.setMontant(tarifService.calculerMontant(req.poids(), req.fragile()));
         colis.setDateLivraisonPrevue(req.dateLivraisonPrevue());
         colis.setExpediteur(exp);
         colis.setDestinataire(dest);
@@ -270,10 +276,11 @@ public class ColisServiceImpl implements IColisService {
     }
 
     private String genererReferenceUnique() {
-        String date = LocalDate.now().format(FORMAT_DATE);
+        String annee = LocalDate.now().format(FORMAT_ANNEE);
         String ref;
         do {
-            ref = "COL-" + date + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
+            ref = "COL-" + annee + "-"
+                    + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
         } while (colisRepository.existsByReferenceColis(ref));
         return ref;
     }

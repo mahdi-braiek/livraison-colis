@@ -1,6 +1,5 @@
 package tn.fst.spring.livraisoncolis.entity;
 
-import tn.fst.spring.livraisoncolis.enums.StatutTournee;
 import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

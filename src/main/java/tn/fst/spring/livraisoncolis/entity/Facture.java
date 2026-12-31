@@ -1,6 +1,6 @@
 package tn.fst.spring.livraisoncolis.entity;
 
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -55,10 +55,10 @@ public class Facture {
     public void ajouterColis(Colis colis) {
         Objects.requireNonNull(colis, "Le colis ne peut pas être null.");
         if (colis.getStatut() != StatutColis.LIVRE) {
-            throw new IllegalArgumentException("Une facture ne peut regrouper que des colis livrés.");
+            throw new RegleMetierException("Une facture ne peut regrouper que des colis livrés.");
         }
         if (!memeExpediteur(colis.getExpediteur())) {
-            throw new IllegalArgumentException("Le colis doit appartenir à l'expéditeur de la facture.");
+            throw new RegleMetierException("Le colis doit appartenir à l'expéditeur de la facture.");
         }
 
         if (this.colis.contains(colis)) {

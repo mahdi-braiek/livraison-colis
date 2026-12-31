@@ -1,14 +1,14 @@
 package tn.fst.spring.livraisoncolis.dto;
 
 import tn.fst.spring.livraisoncolis.entity.Colis;
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.entity.StatutColis;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public record ColisResponse(
-        Long id,
+        Long idColis,
         String referenceColis,
         String description,
         double poids,
@@ -18,12 +18,12 @@ public record ColisResponse(
         LocalDate dateLivraisonPrevue,
         StatutColis statut,
         boolean enRetard,
-        Long expediteurId,
+        Long idExpediteur,
         String expediteurRaisonSociale,
-        Long destinataireId,
+        Long idDestinataire,
         String destinataireNomComplet,
-        Long tourneeId,
-        Long factureId
+        Long idTournee,
+        Long idFacture
 ) {
     public static ColisResponse from(Colis colis) {
         return new ColisResponse(

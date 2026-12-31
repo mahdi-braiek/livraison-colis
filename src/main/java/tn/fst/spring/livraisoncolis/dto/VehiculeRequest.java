@@ -3,7 +3,7 @@ package tn.fst.spring.livraisoncolis.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import tn.fst.spring.livraisoncolis.enums.TypeVehicule;
+import tn.fst.spring.livraisoncolis.entity.TypeVehicule;
 
 public record VehiculeRequest(
         @NotBlank(message = "L'immatriculation est obligatoire.") String immatriculation,

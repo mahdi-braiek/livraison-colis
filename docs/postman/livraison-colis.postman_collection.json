@@ -1,0 +1,2068 @@
+{
+  "info": {
+    "_postman_id": "a5471eac-f12a-4a18-89e4-4e77d9af1107",
+    "name": "Livraison de colis",
+    "description": "Endpoints REST et scénario de bout en bout. Lancer l'application avec le profil dev.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{adminUser}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{adminPassword}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8089/api"
+    },
+    {
+      "key": "adminUser",
+      "value": "admin"
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin123"
+    },
+    {
+      "key": "expediteurId",
+      "value": ""
+    },
+    {
+      "key": "destinataireId",
+      "value": ""
+    },
+    {
+      "key": "colisId",
+      "value": ""
+    },
+    {
+      "key": "livreurId",
+      "value": ""
+    },
+    {
+      "key": "vehiculeId",
+      "value": ""
+    },
+    {
+      "key": "tourneeId",
+      "value": ""
+    },
+    {
+      "key": "factureId",
+      "value": ""
+    },
+    {
+      "key": "referenceColis",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "tourDate",
+      "value": ""
+    },
+    {
+      "key": "dueDate",
+      "value": ""
+    },
+    {
+      "key": "e2eEmail",
+      "value": "postman@example.test"
+    },
+    {
+      "key": "e2eCin",
+      "value": "91234567"
+    },
+    {
+      "key": "e2eImmatriculation",
+      "value": "PM-TEST-001"
+    },
+    {
+      "key": "e2ePermis",
+      "value": "TN-PM-TEST"
+    },
+    {
+      "key": "colisTropLourdId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Endpoints",
+      "item": [
+        {
+          "name": "Expéditeurs",
+          "item": [
+            {
+              "name": "Lister",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/expediteurs"
+              }
+            },
+            {
+              "name": "Consulter par id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/expediteurs/{{expediteurId}}"
+              }
+            },
+            {
+              "name": "Créer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                      "if(pm.response.code===201){pm.collectionVariables.set('expediteurId',pm.response.json().idExpediteur);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"raisonSociale\":\"Postman Boutique\",\"email\":\"{{e2eEmail}}\",\"telephone\":\"71123456\",\"adresse\":\"10 Avenue Habib Bourguiba\",\"ville\":\"Tunis\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/expediteurs"
+              }
+            },
+            {
+              "name": "Modifier",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"raisonSociale\":\"Postman Boutique Modifiée\",\"email\":\"{{e2eEmail}}\",\"telephone\":\"71123456\",\"adresse\":\"10 Avenue Habib Bourguiba\",\"ville\":\"Tunis\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/expediteurs/{{expediteurId}}"
+              }
+            },
+            {
+              "name": "Supprimer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 204',function(){pm.response.to.have.status(204);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/expediteurs/{{expediteurId}}"
+              }
+            },
+            {
+              "name": "Rechercher par raison sociale",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/expediteurs/recherche?motif=Postman"
+              }
+            },
+            {
+              "name": "Expéditeurs sans colis",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/expediteurs/sans-colis"
+              }
+            },
+            {
+              "name": "Colis d'un expéditeur",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/expediteurs/{{expediteurId}}/colis"
+              }
+            },
+            {
+              "name": "Factures d'un expéditeur",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/expediteurs/{{expediteurId}}/factures"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Destinataires",
+          "item": [
+            {
+              "name": "Lister",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/destinataires"
+              }
+            },
+            {
+              "name": "Consulter par id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/destinataires/{{destinataireId}}"
+              }
+            },
+            {
+              "name": "Créer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                      "if(pm.response.code===201){pm.collectionVariables.set('destinataireId',pm.response.json().idDestinataire);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"nomDest\":\"Ben Salem\",\"prenomDest\":\"Amine\",\"telephone\":\"55112233\",\"adresse\":\"8 Rue de Carthage\",\"ville\":\"Tunis\",\"codePostal\":\"1000\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/destinataires"
+              }
+            },
+            {
+              "name": "Modifier",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"nomDest\":\"Ben Salem\",\"prenomDest\":\"Amine\",\"telephone\":\"55112233\",\"adresse\":\"9 Rue de Carthage\",\"ville\":\"Tunis\",\"codePostal\":\"1000\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/destinataires/{{destinataireId}}"
+              }
+            },
+            {
+              "name": "Supprimer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 204',function(){pm.response.to.have.status(204);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/destinataires/{{destinataireId}}"
+              }
+            },
+            {
+              "name": "Rechercher par nom",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/destinataires?nom=Ben%20Salem"
+              }
+            },
+            {
+              "name": "Filtrer par ville",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/destinataires?ville=Tunis"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Colis et suivi",
+          "item": [
+            {
+              "name": "Lister (paginé)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/colis?page=0&size=20"
+              }
+            },
+            {
+              "name": "Consulter par id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/colis/{{colisId}}"
+              }
+            },
+            {
+              "name": "Créer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                      "if(pm.response.code===201){const d=pm.response.json();pm.collectionVariables.set('colisId',d.idColis);pm.collectionVariables.set('referenceColis',d.referenceColis);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"description\":\"Colis Postman\",\"poids\":2.5,\"fragile\":true,\"dateLivraisonPrevue\":\"{{dueDate}}\",\"idExpediteur\":\"{{expediteurId}}\",\"idDestinataire\":\"{{destinataireId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/colis"
+              }
+            },
+            {
+              "name": "Modifier",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"description\":\"Colis Postman modifié\",\"poids\":2.5,\"fragile\":true,\"dateLivraisonPrevue\":\"{{dueDate}}\",\"idExpediteur\":\"{{expediteurId}}\",\"idDestinataire\":\"{{destinataireId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/colis/{{colisId}}"
+              }
+            },
+            {
+              "name": "Supprimer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 204',function(){pm.response.to.have.status(204);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/colis/{{colisId}}"
+              }
+            },
+            {
+              "name": "Changer le statut",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"statut\":\"PRIS_EN_CHARGE\",\"lieu\":\"Tunis\",\"commentaire\":\"Pris en charge\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/colis/{{colisId}}/statut"
+              }
+            },
+            {
+              "name": "Rechercher (multicritère paginé)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/colis/recherche?reference={{referenceColis}}&idExpediteur={{expediteurId}}&idDestinataire={{destinataireId}}&fragile=true&page=0&size=20"
+              }
+            },
+            {
+              "name": "Colis non affectés",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/colis/non-affectes"
+              }
+            },
+            {
+              "name": "Colis en retard",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/colis/en-retard"
+              }
+            },
+            {
+              "name": "Historique par id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/colis/{{colisId}}/suivis"
+              }
+            },
+            {
+              "name": "Suivi public par référence",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/colis/suivi/{{referenceColis}}",
+                "auth": {
+                  "type": "noauth"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Livreurs",
+          "item": [
+            {
+              "name": "Lister",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/livreurs"
+              }
+            },
+            {
+              "name": "Disponibles par date",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/livreurs/disponibles?date={{tourDate}}"
+              }
+            },
+            {
+              "name": "Consulter par id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/livreurs/{{livreurId}}"
+              }
+            },
+            {
+              "name": "Créer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                      "if(pm.response.code===201){pm.collectionVariables.set('livreurId',pm.response.json().idLivreur);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"nomLiv\":\"Postman\",\"prenomLiv\":\"Livreur\",\"cin\":\"{{e2eCin}}\",\"telephone\":\"22112233\",\"numeroPermis\":\"{{e2ePermis}}\",\"disponible\":true}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/livreurs"
+              }
+            },
+            {
+              "name": "Modifier",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"nomLiv\":\"Postman\",\"prenomLiv\":\"Livreur Modifié\",\"cin\":\"{{e2eCin}}\",\"telephone\":\"22112233\",\"numeroPermis\":\"{{e2ePermis}}\",\"disponible\":true}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/livreurs/{{livreurId}}"
+              }
+            },
+            {
+              "name": "Supprimer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 204',function(){pm.response.to.have.status(204);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/livreurs/{{livreurId}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Véhicules",
+          "item": [
+            {
+              "name": "Lister",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/vehicules"
+              }
+            },
+            {
+              "name": "Disponibles par charge",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/vehicules/disponibles?charge=2.5"
+              }
+            },
+            {
+              "name": "Consulter par id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/vehicules/{{vehiculeId}}"
+              }
+            },
+            {
+              "name": "Créer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                      "if(pm.response.code===201){pm.collectionVariables.set('vehiculeId',pm.response.json().idVehicule);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"immatriculation\":\"{{e2eImmatriculation}}\",\"marque\":\"Renault\",\"modele\":\"Kangoo\",\"typeVehicule\":\"CAMIONNETTE\",\"capaciteKg\":100,\"disponible\":true}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/vehicules"
+              }
+            },
+            {
+              "name": "Modifier",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"immatriculation\":\"{{e2eImmatriculation}}\",\"marque\":\"Renault\",\"modele\":\"Kangoo Modifié\",\"typeVehicule\":\"CAMIONNETTE\",\"capaciteKg\":100,\"disponible\":true}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/vehicules/{{vehiculeId}}"
+              }
+            },
+            {
+              "name": "Supprimer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 204',function(){pm.response.to.have.status(204);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/vehicules/{{vehiculeId}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tournées",
+          "item": [
+            {
+              "name": "Lister par date",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/tournees?date={{tourDate}}"
+              }
+            },
+            {
+              "name": "Consulter par id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/tournees/{{tourneeId}}"
+              }
+            },
+            {
+              "name": "Créer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                      "if(pm.response.code===201){pm.collectionVariables.set('tourneeId',pm.response.json().idTournee);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"dateTournee\":\"{{tourDate}}\",\"zone\":\"Grand Tunis\",\"idLivreur\":\"{{livreurId}}\",\"idVehicule\":\"{{vehiculeId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/tournees"
+              }
+            },
+            {
+              "name": "Modifier",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"dateTournee\":\"{{tourDate}}\",\"zone\":\"Grand Tunis modifiée\",\"idLivreur\":\"{{livreurId}}\",\"idVehicule\":\"{{vehiculeId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/tournees/{{tourneeId}}"
+              }
+            },
+            {
+              "name": "Supprimer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 204',function(){pm.response.to.have.status(204);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/tournees/{{tourneeId}}"
+              }
+            },
+            {
+              "name": "Affecter un colis",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/tournees/{{tourneeId}}/colis/{{colisId}}"
+              }
+            },
+            {
+              "name": "Retirer un colis",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 204',function(){pm.response.to.have.status(204);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/tournees/{{tourneeId}}/colis/{{colisId}}"
+              }
+            },
+            {
+              "name": "Démarrer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/tournees/{{tourneeId}}/demarrer"
+              }
+            },
+            {
+              "name": "Terminer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/tournees/{{tourneeId}}/terminer"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Factures",
+          "item": [
+            {
+              "name": "Lister",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/factures"
+              }
+            },
+            {
+              "name": "Consulter par id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/factures/{{factureId}}"
+              }
+            },
+            {
+              "name": "Générer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 201',function(){pm.response.to.have.status(201);});",
+                      "if(pm.response.code===201){pm.collectionVariables.set('factureId',pm.response.json().idFacture);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/factures/generer?idExpediteur={{expediteurId}}&debut={{today}}&fin={{today}}"
+              }
+            },
+            {
+              "name": "Marquer payée",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/factures/{{factureId}}/payer"
+              }
+            },
+            {
+              "name": "Factures impayées",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/factures/impayees"
+              }
+            },
+            {
+              "name": "Montant impayé",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/factures/montant-impaye?idExpediteur={{expediteurId}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Statistiques",
+          "item": [
+            {
+              "name": "Colis par statut",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/statistiques/colis-par-statut"
+              }
+            },
+            {
+              "name": "Taux de livraison",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/statistiques/taux-livraison"
+              }
+            },
+            {
+              "name": "Chiffre d'affaires",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/statistiques/chiffre-affaires"
+              }
+            },
+            {
+              "name": "Performance des livreurs",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('HTTP 200',function(){pm.response.to.have.status(200);});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/statistiques/performance-livreurs"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scénario E2E",
+      "description": "Run requests in order with the dev profile. Data is generated uniquely and expected business errors are checked.",
+      "item": [
+        {
+          "name": "1. Creer un expediteur",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const now = new Date();",
+                  "const asDate = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');",
+                  "const suffix = String(Math.floor(Math.random() * 10000000)).padStart(7, '0');",
+                  "const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);",
+                  "const due = new Date(now); due.setDate(now.getDate() + 2);",
+                  "pm.collectionVariables.set('e2eSuffix', suffix);",
+                  "pm.collectionVariables.set('today', asDate(now));",
+                  "pm.collectionVariables.set('tourDate', asDate(tomorrow));",
+                  "pm.collectionVariables.set('dueDate', asDate(due));",
+                  "pm.collectionVariables.set('e2eEmail', 'postman.' + Date.now() + '.' + suffix + '@example.test');",
+                  "pm.collectionVariables.set('e2eCin', '9' + suffix);",
+                  "pm.collectionVariables.set('e2ePermis', 'TN-PM-' + suffix);",
+                  "pm.collectionVariables.set('e2eImmatriculation', 'PM-' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const body = pm.response.json(); pm.collectionVariables.set('expediteurId', body.idExpediteur); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/expediteurs",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"raisonSociale\":\"Boutique E2E {{e2eSuffix}}\",\"email\":\"{{e2eEmail}}\",\"telephone\":\"71123456\",\"adresse\":\"10 Avenue Habib Bourguiba\",\"ville\":\"Tunis\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "2. Doublon expediteur (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/expediteurs",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"raisonSociale\":\"Boutique E2E {{e2eSuffix}}\",\"email\":\"{{e2eEmail}}\",\"telephone\":\"71123456\",\"adresse\":\"10 Avenue Habib Bourguiba\",\"ville\":\"Tunis\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "3. Creer un destinataire",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const body = pm.response.json(); pm.collectionVariables.set('destinataireId', body.idDestinataire); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/destinataires",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nomDest\":\"Ben Salem\",\"prenomDest\":\"Amine\",\"telephone\":\"55112233\",\"adresse\":\"8 Rue de Carthage\",\"ville\":\"Tunis\",\"codePostal\":\"1000\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "4. Creer un colis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const body = pm.response.json(); pm.collectionVariables.set('colisId', body.idColis);pm.collectionVariables.set('referenceColis', body.referenceColis); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/colis",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\":\"Colis du scenario E2E\",\"poids\":2.5,\"fragile\":true,\"dateLivraisonPrevue\":\"{{dueDate}}\",\"idExpediteur\":\"{{expediteurId}}\",\"idDestinataire\":\"{{destinataireId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "5. Poids invalide (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/colis",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\":\"Colis du scenario E2E\",\"poids\":-2.5,\"fragile\":true,\"dateLivraisonPrevue\":\"{{dueDate}}\",\"idExpediteur\":\"{{expediteurId}}\",\"idDestinataire\":\"{{destinataireId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "6. Creer un livreur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const body = pm.response.json(); pm.collectionVariables.set('livreurId', body.idLivreur); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/livreurs",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nomLiv\":\"Postman\",\"prenomLiv\":\"Livreur\",\"cin\":\"{{e2eCin}}\",\"telephone\":\"22112233\",\"numeroPermis\":\"{{e2ePermis}}\",\"disponible\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "7. Creer un vehicule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const body = pm.response.json(); pm.collectionVariables.set('vehiculeId', body.idVehicule); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/vehicules",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"immatriculation\":\"{{e2eImmatriculation}}\",\"marque\":\"Renault\",\"modele\":\"Kangoo\",\"typeVehicule\":\"CAMIONNETTE\",\"capaciteKg\":100,\"disponible\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "8. Creer une tournee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const body = pm.response.json(); pm.collectionVariables.set('tourneeId', body.idTournee); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tournees",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"dateTournee\":\"{{tourDate}}\",\"zone\":\"Grand Tunis E2E\",\"idLivreur\":\"{{livreurId}}\",\"idVehicule\":\"{{vehiculeId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "9. Doublon tournee (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tournees",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"dateTournee\":\"{{tourDate}}\",\"zone\":\"Grand Tunis E2E\",\"idLivreur\":\"{{livreurId}}\",\"idVehicule\":\"{{vehiculeId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10. Affecter le colis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tournees/{{tourneeId}}/colis/{{colisId}}"
+          }
+        },
+        {
+          "name": "11. Creer le colis trop lourd (preparation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const body = pm.response.json(); pm.collectionVariables.set('colisTropLourdId', body.idColis); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/colis",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\":\"Colis trop lourd E2E\",\"poids\":101,\"fragile\":false,\"dateLivraisonPrevue\":\"{{dueDate}}\",\"idExpediteur\":\"{{expediteurId}}\",\"idDestinataire\":\"{{destinataireId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "12. Colis trop lourd (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tournees/{{tourneeId}}/colis/{{colisTropLourdId}}"
+          }
+        },
+        {
+          "name": "13. Demarrer la tournee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tournees/{{tourneeId}}/demarrer"
+          }
+        },
+        {
+          "name": "14. Livrer le colis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/colis/{{colisId}}/statut",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"statut\":\"LIVRE\",\"lieu\":\"Tunis\",\"commentaire\":\"Livre au destinataire\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "15. Transition interdite (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/colis/{{colisId}}/statut",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"statut\":\"EN_TRANSIT\",\"lieu\":\"Tunis\",\"commentaire\":\"Transition interdite apres livraison\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "16. Suivi public",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Suivi non vide et chronologique', function () { const rows = pm.response.json(); pm.expect(rows.length).to.be.above(0); for (let i = 1; i < rows.length; i++) { pm.expect(new Date(rows[i - 1].dateEvenement).getTime()).to.be.at.most(new Date(rows[i].dateEvenement).getTime()); } });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/colis/suivi/{{referenceColis}}",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "17. Cloturer la tournee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tournees/{{tourneeId}}/terminer"
+          }
+        },
+        {
+          "name": "18. Generer la facture",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const body = pm.response.json(); pm.collectionVariables.set('factureId', body.idFacture); }",
+                  "pm.test('La facture contient le colis livre', function () { pm.expect(pm.response.json().nbColis).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/factures/generer?idExpediteur={{expediteurId}}&debut={{today}}&fin={{today}}"
+          }
+        },
+        {
+          "name": "19. Doublon facture (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/factures/generer?idExpediteur={{expediteurId}}&debut={{today}}&fin={{today}}"
+          }
+        },
+        {
+          "name": "20. Suppression du colis facturee refusee (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/colis/{{colisId}}"
+          }
+        },
+        {
+          "name": "21. Recherche multicritere",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/colis/recherche?reference={{referenceColis}}&idExpediteur={{expediteurId}}&idDestinataire={{destinataireId}}&statut=LIVRE&page=0&size=20"
+          }
+        },
+        {
+          "name": "22. Statistiques - colis par statut",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/statistiques/colis-par-statut"
+          }
+        },
+        {
+          "name": "23. Statistiques - taux de livraison",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/statistiques/taux-livraison"
+          }
+        },
+        {
+          "name": "24. Statistiques - chiffre affaires",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/statistiques/chiffre-affaires"
+          }
+        },
+        {
+          "name": "25. Statistiques - performance livreurs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.unset('e2eSuffix');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/statistiques/performance-livreurs"
+          }
+        }
+      ]
+    }
+  ]
+}

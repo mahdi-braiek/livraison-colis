@@ -6,7 +6,7 @@ import tn.fst.spring.livraisoncolis.dto.ColisRequest;
 import tn.fst.spring.livraisoncolis.dto.ColisResponse;
 import tn.fst.spring.livraisoncolis.dto.StatutRequest;
 import tn.fst.spring.livraisoncolis.dto.SuiviColisResponse;
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.entity.StatutColis;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -28,8 +28,8 @@ public interface IColisService {
     Page<ColisResponse> rechercher(
             String reference,
             StatutColis statut,
-            Long expediteurId,
-            Long destinataireId,
+            Long idExpediteur,
+            Long idDestinataire,
             Boolean fragile,
             LocalDate dateDebut,
             LocalDate dateFin,

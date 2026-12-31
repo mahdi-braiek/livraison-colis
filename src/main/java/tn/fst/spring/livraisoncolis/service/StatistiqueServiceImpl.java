@@ -9,7 +9,7 @@ import tn.fst.spring.livraisoncolis.dto.ChiffreAffaires;
 import tn.fst.spring.livraisoncolis.dto.PerformanceLivreur;
 import tn.fst.spring.livraisoncolis.dto.StatutCompte;
 import tn.fst.spring.livraisoncolis.dto.TauxLivraison;
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.entity.StatutColis;
 import tn.fst.spring.livraisoncolis.repository.ColisRepository;
 
 @Service

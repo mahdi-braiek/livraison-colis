@@ -1,7 +1,7 @@
 package tn.fst.spring.livraisoncolis.dto;
 
 import tn.fst.spring.livraisoncolis.entity.Tournee;
-import tn.fst.spring.livraisoncolis.enums.StatutTournee;
+import tn.fst.spring.livraisoncolis.entity.StatutTournee;
 
 import java.time.LocalDate;
 
@@ -10,8 +10,8 @@ public record TourneeResponse(
         LocalDate dateTournee,
         String zone,
         StatutTournee statutTournee,
-        Long livreurId,
-        Long vehiculeId
+        Long idLivreur,
+        Long idVehicule
 ) {
 
     public static TourneeResponse from(Tournee tournee) {

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -44,6 +45,20 @@ public class TourneeController {
     @ResponseStatus(HttpStatus.CREATED)
     public TourneeResponse addTournee(@Valid @RequestBody TourneeRequest request) {
         return tourneeService.addTournee(request);
+    }
+
+    @PutMapping("/{id}")
+    public TourneeResponse modifyTournee(
+            @PathVariable Long id,
+            @Valid @RequestBody TourneeRequest request
+    ) {
+        return tourneeService.modifyTournee(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeTournee(@PathVariable Long id) {
+        tourneeService.removeTournee(id);
     }
 
     @PostMapping("/{id}/colis/{idColis}")

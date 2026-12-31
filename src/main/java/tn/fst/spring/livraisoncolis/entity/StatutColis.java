@@ -1,4 +1,4 @@
-package tn.fst.spring.livraisoncolis.enums;
+package tn.fst.spring.livraisoncolis.entity;
 
 public enum StatutColis {
     ENREGISTRE,

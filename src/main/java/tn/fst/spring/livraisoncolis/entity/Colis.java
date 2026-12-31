@@ -1,6 +1,6 @@
 package tn.fst.spring.livraisoncolis.entity;
 
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -97,16 +97,25 @@ public class Colis {
 
         if (statut == null) {
             if (nouveauStatut != StatutColis.ENREGISTRE) {
-                throw new IllegalStateException("Le statut initial d'un colis doit être ENREGISTRE.");
+                throw new RegleMetierException("Le statut initial d'un colis doit être ENREGISTRE.");
             }
         } else if (statut != nouveauStatut && !statut.peutPasserA(nouveauStatut)) {
-            throw new IllegalArgumentException("Transition de statut interdite : " + statut + " -> " + nouveauStatut);
+            throw new RegleMetierException("Transition de statut interdite : " + statut + " -> " + nouveauStatut);
         } else if (statut == nouveauStatut) {
             return;
         }
 
         statut = nouveauStatut;
         SuiviColis.de(this, nouveauStatut, LocalDateTime.now(), lieu, commentaire);
+    }
+
+    public void retirerDeTournee() {
+        if (tournee != null) {
+            tournee.getColis().remove(this);
+            tournee = null;
+        }
+        statut = StatutColis.ENREGISTRE;
+        SuiviColis.de(this, statut, LocalDateTime.now(), null, "Retiré de la tournée");
     }
 
     public void ajouterSuivi(SuiviColis suivi) {

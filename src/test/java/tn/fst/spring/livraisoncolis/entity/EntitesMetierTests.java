@@ -1,6 +1,11 @@
 package tn.fst.spring.livraisoncolis.entity;
 
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
+import tn.fst.spring.livraisoncolis.repository.ColisRepository;
+import tn.fst.spring.livraisoncolis.repository.LivreurRepository;
+import tn.fst.spring.livraisoncolis.repository.TourneeRepository;
+import tn.fst.spring.livraisoncolis.repository.VehiculeRepository;
+import tn.fst.spring.livraisoncolis.service.TourneeServiceImpl;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
@@ -14,8 +19,11 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -97,7 +105,7 @@ class EntitesMetierTests {
         assertEquals(2, colis.getSuivis().size());
         assertTrue(colis.getSuivis().stream()
                 .allMatch(suivi -> suivi.getColis() == colis));
-        assertThrows(IllegalArgumentException.class, () -> colis.setStatut(StatutColis.LIVRE));
+        assertThrows(RegleMetierException.class, () -> colis.setStatut(StatutColis.LIVRE));
     }
 
     @Test
@@ -120,6 +128,7 @@ class EntitesMetierTests {
 
         Tournee tournee = new Tournee();
         tournee.setVehicule(vehicule);
+        tournee.setStatutTournee(StatutTournee.PLANIFIEE);
 
         Colis colis1 = new Colis();
         colis1.setPoids(6);
@@ -130,10 +139,23 @@ class EntitesMetierTests {
 
         tournee.ajouterColis(colis1);
         tournee.ajouterColis(colis2);
+        colisTropLourd.setStatut(StatutColis.ENREGISTRE);
 
         assertEquals(10, tournee.chargeTotale());
         assertEquals(0, tournee.capaciteRestante());
-        assertThrows(IllegalArgumentException.class, () -> tournee.ajouterColis(colisTropLourd));
+
+        TourneeRepository tourneeRepository = mock(TourneeRepository.class);
+        ColisRepository colisRepository = mock(ColisRepository.class);
+        when(tourneeRepository.findById(1L)).thenReturn(Optional.of(tournee));
+        when(colisRepository.findById(3L)).thenReturn(Optional.of(colisTropLourd));
+        TourneeServiceImpl service = new TourneeServiceImpl(
+                tourneeRepository,
+                mock(LivreurRepository.class),
+                mock(VehiculeRepository.class),
+                colisRepository
+        );
+
+        assertThrows(RegleMetierException.class, () -> service.affecterColis(1L, 3L));
     }
 
     @Test
@@ -145,7 +167,7 @@ class EntitesMetierTests {
         Colis colis = new Colis();
         colis.setExpediteur(expediteur);
         colis.setStatut(StatutColis.ENREGISTRE);
-        assertThrows(IllegalArgumentException.class, () -> facture.ajouterColis(colis));
+        assertThrows(RegleMetierException.class, () -> facture.ajouterColis(colis));
 
         colis.setStatut(StatutColis.PRIS_EN_CHARGE);
         colis.setStatut(StatutColis.EN_COURS_DE_LIVRAISON);

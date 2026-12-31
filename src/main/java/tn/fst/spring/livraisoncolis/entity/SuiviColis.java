@@ -1,6 +1,5 @@
 package tn.fst.spring.livraisoncolis.entity;
 
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

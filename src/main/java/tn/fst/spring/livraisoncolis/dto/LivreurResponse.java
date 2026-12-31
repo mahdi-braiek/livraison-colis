@@ -2,7 +2,7 @@ package tn.fst.spring.livraisoncolis.dto;
 
 import tn.fst.spring.livraisoncolis.entity.Livreur;
 
-public record LivreurResponse(Long id, String nomLiv, String prenomLiv, String cin,
+public record LivreurResponse(Long idLivreur, String nomLiv, String prenomLiv, String cin,
                               String telephone, String numeroPermis, boolean disponible) {
 
     public static LivreurResponse from(Livreur l) {

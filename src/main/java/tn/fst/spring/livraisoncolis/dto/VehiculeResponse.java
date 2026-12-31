@@ -1,7 +1,7 @@
 package tn.fst.spring.livraisoncolis.dto;
 
 import tn.fst.spring.livraisoncolis.entity.Vehicule;
-import tn.fst.spring.livraisoncolis.enums.TypeVehicule;
+import tn.fst.spring.livraisoncolis.entity.TypeVehicule;
 
 public record VehiculeResponse(
         Long idVehicule,

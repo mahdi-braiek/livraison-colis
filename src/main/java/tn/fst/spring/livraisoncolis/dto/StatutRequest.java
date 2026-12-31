@@ -2,7 +2,7 @@ package tn.fst.spring.livraisoncolis.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.entity.StatutColis;
 
 public record StatutRequest(
         @NotNull(message = "Le nouveau statut est obligatoire.")

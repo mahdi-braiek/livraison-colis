@@ -4,7 +4,7 @@ import tn.fst.spring.livraisoncolis.dto.FactureResponse;
 import tn.fst.spring.livraisoncolis.entity.Colis;
 import tn.fst.spring.livraisoncolis.entity.Expediteur;
 import tn.fst.spring.livraisoncolis.entity.Facture;
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.entity.StatutColis;
 import tn.fst.spring.livraisoncolis.exception.RegleMetierException;
 import tn.fst.spring.livraisoncolis.exception.RessourceIntrouvableException;
 import tn.fst.spring.livraisoncolis.repository.ColisRepository;

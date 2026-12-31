@@ -27,7 +27,7 @@ import tn.fst.spring.livraisoncolis.dto.ColisRequest;
 import tn.fst.spring.livraisoncolis.dto.ColisResponse;
 import tn.fst.spring.livraisoncolis.dto.StatutRequest;
 import tn.fst.spring.livraisoncolis.dto.SuiviColisResponse;
-import tn.fst.spring.livraisoncolis.enums.StatutColis;
+import tn.fst.spring.livraisoncolis.entity.StatutColis;
 import tn.fst.spring.livraisoncolis.service.IColisService;
 
 import java.time.LocalDate;
@@ -89,8 +89,8 @@ public class ColisController {
     public ResponseEntity<Page<ColisResponse>> rechercher(
             @RequestParam(required = false) String reference,
             @RequestParam(required = false) StatutColis statut,
-            @RequestParam(required = false) Long expediteurId,
-            @RequestParam(required = false) Long destinataireId,
+            @RequestParam(required = false) Long idExpediteur,
+            @RequestParam(required = false) Long idDestinataire,
             @RequestParam(required = false) Boolean fragile,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin,
@@ -98,7 +98,7 @@ public class ColisController {
             Pageable pageable
     ) {
         return ResponseEntity.ok(colisService.rechercher(
-                reference, statut, expediteurId, destinataireId, fragile, dateDebut, dateFin, pageable));
+                reference, statut, idExpediteur, idDestinataire, fragile, dateDebut, dateFin, pageable));
     }
 
     @GetMapping("/non-affectes")
